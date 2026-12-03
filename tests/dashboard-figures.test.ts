@@ -20,7 +20,6 @@ function repo(
     languageColor: "#3178c6",
     updatedAt: updatedAtIso,
     updatedAtIso,
-    isStale: false,
     url: `https://github.com/example/${name}`,
   };
 }
@@ -47,7 +46,12 @@ describe("pickHighlights", () => {
 });
 
 describe("coverage wording", () => {
-  const partial = { publicRepos: 240, fetchedRepos: 100, languageRepos: 10 };
+  const partial = {
+    publicRepos: 240,
+    fetchedRepos: 100,
+    languageRepos: 10,
+    languageReposAttempted: 10,
+  };
 
   it("names the sample behind the totals", () => {
     assert.match(
@@ -59,8 +63,12 @@ describe("coverage wording", () => {
   it("does not claim there are no originals beyond the sample", () => {
     assert.match(noOriginalsMessage(partial).title, /in this sample/);
     assert.equal(
-      noOriginalsMessage({ publicRepos: 0, fetchedRepos: 0, languageRepos: 0 })
-        .title,
+      noOriginalsMessage({
+        publicRepos: 0,
+        fetchedRepos: 0,
+        languageRepos: 0,
+        languageReposAttempted: 0,
+      }).title,
       "No public repositories"
     );
   });

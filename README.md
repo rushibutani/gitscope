@@ -1,61 +1,42 @@
 # GitScope — GitHub Developer Insights
 
-A production-ready GitHub developer insights dashboard built with Next.js 15, TypeScript, and Tailwind CSS. GitScope transforms public GitHub API data into meaningful insights for recruiters and developers.
+GitScope helps you understand a public GitHub profile and find a repository worth opening. Built with Next.js 16, React 19, strict TypeScript and Tailwind CSS 3.
 
-![GitScope dashboard](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue?style=for-the-badge&logo=typescript)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=for-the-badge&logo=tailwind-css)
 
 ## ✨ Features
 
-### Core Analytics
-
-- **Profile Overview**: Display user avatar, bio, followers, following, and account age
-- **Contribution Calendar**: GitHub's real 12-month public contribution calendar, readable by keyboard (one Tab stop, arrow keys between days) and by tap
-- **Language Distribution**: Donut chart showing programming language usage across repositories
-- **Repository Insights**: Sortable, searchable table with star/fork counts and activity status
-- **Activity Score**: Composite metric based on contributions, stars, and recent activity
-
-### User Experience
-
-- **Server-Side Rendering**: Fast initial page loads with Next.js App Router
-- **Skeleton Loaders**: Professional loading states (no spinners)
-- **Error Handling**: Graceful error messages with retry functionality
-- **Responsive Design**: Mobile-first, fully responsive across all devices
-- **Accessibility**: Keyboard navigation and ARIA labels throughout
-- **Empty States**: Meaningful placeholders for new/inactive profiles
-
-### Technical Excellence
-
-- **Type Safety**: Full TypeScript coverage with strict mode
-- **Clean Architecture**: Separation of concerns (API → Transformers → Components)
-- **Performance**: Server Components for data fetching, Client Components only where needed
-- **Caching**: 1-hour revalidation with Next.js cache
-- **Error Boundaries**: Production-grade error handling
-- **SEO Optimized**: Semantic HTML and meta tags
+- **Profile overview**: avatar, bio, location, company, join date, followers, following and public repository count
+- **Headline figures**: stars and forks on the analyzed repositories, and contributions, each labelled with what it covers
+- **Contribution calendar**: the 12 months GitHub shows on the profile. Pick a day by tap, hover, keyboard (one Tab stop, arrow keys between days), the previous and next day buttons, or the date field
+- **Languages**: bars showing each language's share of bytes in the analyzed repositories
+- **Highlights and signals**: leaders by stars, forks and recent updates, plus plain observations from the same data
+- **Repository explorer**: a searchable table of original repositories, sortable by every column, shown 20 at a time
+- **Shareable links**: `/?user=<login>` is rendered on the server, and Back and Forward restore profiles
+- **States**: loading skeletons, retryable errors, rate limit wait times and explanations when there is nothing to show
 
 ## 🏗️ Architecture
 
 ```
 app/
-├── actions/
-│   └── github.ts          # Server Actions for data fetching
-├── components/
-│   ├── ProfileCard.tsx     # User profile display
-│   ├── ContributionChart.tsx  # Heatmap visualization
-│   ├── LanguageChart.tsx   # Donut chart with legend
-│   ├── RepoTable.tsx       # Filterable repository table
-│   ├── ActivityScore.tsx   # Activity metrics
-│   ├── ErrorDisplay.tsx    # Error states
-│   └── Skeletons.tsx       # Loading skeletons
-├── lib/
-│   ├── github-api.ts       # GitHub API client with error handling
-│   └── transformers.ts     # Data transformation logic
-├── types/
-│   └── github.ts           # TypeScript type definitions
-├── globals.css             # Global styles and design tokens
-├── layout.tsx              # Root layout with fonts
-└── page.tsx                # Main dashboard page
+├── page.tsx               # Reads ?user=, runs the analysis, sets metadata
+├── ClientPage.tsx         # Search, navigation and the current view
+├── actions/github.ts      # Server Action for in-app searches
+└── _components/           # Header, landing page, dashboard, loading and error states
+components/
+├── features/              # Profile, calendar, languages, highlights, repository table
+├── layout/                # Search form
+├── brand/ and ui/         # Logo and icons
+lib/
+├── analysis.ts            # Orchestration: deadlines, concurrency, result reuse
+├── github-api.ts          # GitHub requests and error classification
+├── transformers.ts        # Pure calculations
+├── constants/             # Limits
+└── utils/                 # Parsing, formatting, sorting and wording
+types/                     # Shared types
+tests/                     # Node test runner
 ```
 
 ## 🚀 Getting Started
@@ -71,7 +52,7 @@ app/
 
 ```bash
 git clone <repository-url>
-cd github-analytics
+cd gitscope
 ```
 
 2. Install dependencies:
@@ -150,25 +131,19 @@ npm run build
 npm run start
 ```
 
-## 🎨 Design Philosophy
+## 🎨 Design
 
-This dashboard follows a **refined data-visualization aesthetic** inspired by professional financial terminals:
-
-- **Typography**: Custom font stack (Syne for display, IBM Plex Mono for data)
-- **Color Palette**: Dark-first theme with neon accent (#00ff88) for emphasis
-- **Layout**: Generous spacing, clear hierarchy, asymmetric grids
-- **Animations**: Subtle fade-ins and slide-ups for progressive disclosure
-- **Data Density**: High information density without clutter
+A dark theme with a green accent (`#3ddc84`), Inter for text and JetBrains Mono for figures. Shared colors live in `app/globals.css`. Reduced motion preferences are respected.
 
 ## 🔧 Key Technical Decisions
 
-### 1. Server Components First
+### 1. One Analysis per Navigation
 
-All data fetching happens server-side for better performance and SEO. Client components are only used for interactivity (charts, filters).
+A shared profile link is analyzed on the server, and in-app searches use a Server Action. Both call `getAnalysis`.
 
-### 2. Progressive Enhancement
+### 2. JavaScript
 
-The app works without JavaScript for initial load, with enhanced functionality when JS is available.
+A shared profile link arrives as rendered HTML. Searching, sorting and picking calendar days need JavaScript.
 
 ### 3. Data Transformation Layer
 
@@ -202,44 +177,21 @@ Try these GitHub profiles to see the dashboard in action:
 - `sindresorhus` - Massive repository count
 - `your-username` - Your own profile!
 
-## 📊 Activity Score Calculation
-
-The activity score (0-100) is a composite metric:
-
-- **40 points**: Contribution frequency (total contributions / 500 \* 40)
-- **30 points**: Community impact (total stars / 100 \* 30)
-- **30 points**: Recent activity (active repos / 10 \* 30)
-
-**Note**: This is an engagement metric, not a talent rating.
-
-## 🎯 Performance Optimizations
-
-- Image optimization with Next.js `<Image>` component
-- Code splitting via dynamic imports
-- Memoization in expensive calculations
-- Debounced search input
-- Virtualized lists for large datasets (repository table)
-- CSS containment for animation performance
-
 ## 🔐 Security Considerations
 
 - Usernames are validated on the server before any GitHub request
 - The GitHub token is read only on the server
 - Profile website links are limited to HTTP(S) URLs without embedded credentials
 - Responses set `nosniff`, a referrer policy and a permissions policy, and refuse framing
-- A Content Security Policy runs in report-only mode: violations appear in the browser console and nothing is blocked
+- An enforced Content Security Policy limits resources to this origin and GitHub avatars. It still allows inline scripts and styles, which Next.js and the charts use. Tools that a host injects, such as a preview toolbar, are blocked
 - Upstream work is bounded per server instance; individual visitors are not rate limited by the app
 
 ## 🚧 Potential Enhancements
 
 - [ ] Read contributions through the GitHub GraphQL API, removing the dependency on the profile page's markup
 - [ ] Profile comparison mode (side-by-side)
-- [ ] Recent search history (localStorage)
-- [ ] Export to PDF functionality
-- [ ] Dark/Light theme toggle
-- [ ] OAuth login for personalized dashboard
-- [ ] Follow/Watch tracking
-- [ ] Advanced filtering (by year, language, org)
+- [ ] Recent search history
+- [ ] Advanced filtering (by year, language, organization)
 
 ## 📝 Environment Variables
 
@@ -257,7 +209,7 @@ GITHUB_TOKEN=github_pat_your_token_here
 
 **Security Guarantees:**
 
-- ✅ Token used **server-side only** (Server Components, Server Actions)
+- ✅ Token used **server-side only** (server rendering and Server Actions)
 - ✅ Never sent to browser or exposed in client code
 - ✅ Automatically excluded from git via `.gitignore`
 - ✅ Optional - app works without it (degraded experience)
@@ -276,7 +228,7 @@ Add `GITHUB_TOKEN` as an environment variable in your hosting platform's dashboa
 
 ## 🤝 Contributing
 
-This is a portfolio project demonstrating production-ready code practices. Feel free to fork and adapt for your own use cases.
+This is a portfolio project. Feel free to fork and adapt for your own use cases.
 
 ## 📄 License
 
@@ -291,4 +243,4 @@ MIT License - feel free to use this project for learning or commercial purposes.
 
 ---
 
-**Built with ❤️ for recruiters and developers who value clean code and thoughtful UX.**
+**Built for recruiters and developers.**

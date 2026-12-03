@@ -14,6 +14,7 @@ module.exports = {
         secondary: "var(--secondary)",
         accent: "var(--accent)",
         border: "var(--border)",
+        control: "var(--control-border)",
         muted: "var(--muted)",
         card: "var(--card)",
         surface: "var(--surface)",

@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import type {
   ActivityMetrics,
   ContributionCalendar,
@@ -8,6 +14,8 @@ import type {
 } from "../../types/github";
 import { getLevelColor } from "../../lib/utils/color-helpers";
 import { formatCompactNumber } from "../../lib/utils/formatting";
+import { activityWording } from "../../lib/utils/activity-wording";
+import DaySelector from "./DaySelector";
 
 interface ContributionChartProps {
   contributions: ContributionCalendar;
@@ -16,7 +24,15 @@ interface ContributionChartProps {
 
 // Grid pitch: a 12px cell and 3px of spacing. The month labels are placed with it.
 const CELL_PITCH = 15;
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 const VISIBLE_WEEKDAYS = new Set([1, 3, 5]);
 
 /** A calendar date ("2026-03-04") as local midnight, so it never shifts a day by time zone. */
@@ -31,8 +47,6 @@ const longDate = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   year: "numeric",
 });
-
-const countLabel = (count: number) => `${count} contribution${count === 1 ? "" : "s"}`;
 
 /** One day in calendar order, with its place in the grid. */
 interface CalendarCell {
@@ -56,6 +70,10 @@ export default function ContributionChart({
   activity,
 }: ContributionChartProps) {
   const isRealCalendar = contributions.source === "github";
+  const wording = useMemo(
+    () => activityWording(contributions.source),
+    [contributions.source]
+  );
 
   const { cells, rows } = useMemo(() => {
     const cells: CalendarCell[] = [];
@@ -70,38 +88,73 @@ export default function ContributionChart({
           index: cells.length,
           row: date.getDay(),
           column,
-          label: `${countLabel(day.count)} on ${longDate.format(date)}`,
+          label: `${wording.count(day.count)} on ${longDate.format(date)}`,
         };
         cells.push(cell);
         rows[cell.row][column] = cell;
       }
     });
     return { cells, rows };
-  }, [contributions.weeks]);
+  }, [contributions.weeks, wording]);
 
   // The focusable day starts on the most recent one: what most people look for first.
-  const [focusIndex, setFocusIndex] = useState(() => Math.max(0, cells.length - 1));
+  const [focusIndex, setFocusIndex] = useState(() =>
+    Math.max(0, cells.length - 1)
+  );
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const cellRefs = useRef<(HTMLTableCellElement | null)[]>([]);
+  const [announcement, setAnnouncement] = useState("");
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const shown = cells[hoveredIndex ?? selectedIndex ?? -1] ?? null;
   const rovingIndex = Math.min(focusIndex, Math.max(0, cells.length - 1));
 
-  const monthLabels = contributions.weeks.flatMap((week, weekIndex) => {
-    const monthStart = week.contributionDays.find(
-      (day) => dateFromIso(day.date).getDate() <= 7
-    );
-    if (!monthStart) return [];
+  const monthLabels = contributions.weeks
+    .flatMap((week, weekIndex) => {
+      const monthStart = week.contributionDays.find(
+        (day) => dateFromIso(day.date).getDate() <= 7
+      );
+      if (!monthStart) return [];
 
-    const date = dateFromIso(monthStart.date);
-    return [{
-      weekIndex,
-      key: `${date.getFullYear()}-${date.getMonth()}`,
-      label: date.toLocaleDateString("en-US", { month: "short" }),
-    }];
-  }).filter((label, index, labels) => (
-    index === 0 || label.key !== labels[index - 1].key
-  ));
+      const date = dateFromIso(monthStart.date);
+      return [
+        {
+          weekIndex,
+          key: `${date.getFullYear()}-${date.getMonth()}`,
+          label: date.toLocaleDateString("en-US", { month: "short" }),
+        },
+      ];
+    })
+    .filter(
+      (label, index, labels) =>
+        index === 0 || label.key !== labels[index - 1].key
+    );
+
+  // On a narrow screen the year scrolls sideways: start at the most recent week.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+  }, []);
+
+  /** Selection from the buttons or date field. Focus stays on the control. */
+  const pickDay = (index: number) => {
+    const target = cells[index];
+    if (!target) return;
+    setFocusIndex(index);
+    setSelectedIndex(index);
+    setHoveredIndex(null);
+    setAnnouncement(target.label);
+    // Scroll only the calendar sideways, never the page.
+    const scroller = scrollerRef.current;
+    const element = cellRefs.current[index];
+    if (!scroller || !element) return;
+    const box = scroller.getBoundingClientRect();
+    const cell = element.getBoundingClientRect();
+    if (cell.left < box.left) scroller.scrollLeft -= box.left - cell.left + 8;
+    else if (cell.right > box.right) {
+      scroller.scrollLeft += cell.right - box.right + 8;
+    }
+  };
 
   const moveTo = (index: number) => {
     const target = cells[Math.max(0, Math.min(cells.length - 1, index))];
@@ -111,14 +164,18 @@ export default function ContributionChart({
     cellRefs.current[target.index]?.focus();
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLTableCellElement>, cell: CalendarCell) => {
+  const onKeyDown = (
+    event: KeyboardEvent<HTMLTableCellElement>,
+    cell: CalendarCell
+  ) => {
     const sameWeekday = (direction: 1 | -1) => {
       // The first or last occurrence of this weekday: step a week at a time to the edge.
       let index = cell.index;
       while (cells[index + 7 * direction]) index += 7 * direction;
       return index;
     };
-    const step = (days: number) => (cells[cell.index + days] ? cell.index + days : cell.index);
+    const step = (days: number) =>
+      cells[cell.index + days] ? cell.index + days : cell.index;
     const targets: Record<string, number> = {
       ArrowUp: step(-1),
       ArrowDown: step(1),
@@ -139,14 +196,13 @@ export default function ContributionChart({
     <section aria-labelledby="activity-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="activity-heading" className="text-xl font-semibold tracking-tight">
-            {isRealCalendar ? "Contribution Activity" : "Public Repository Activity"}
+          <h2
+            id="activity-heading"
+            className="text-xl font-semibold tracking-tight"
+          >
+            {wording.title}
           </h2>
-          <p className="mt-1.5 text-sm text-muted">
-            {isRealCalendar
-              ? "Daily public contributions reported by GitHub."
-              : "Repository update signals across the last 12 months."}
-          </p>
+          <p className="mt-1.5 text-sm text-muted">{wording.description}</p>
         </div>
         <span className="font-mono text-xs text-muted">Last 12 months</span>
       </div>
@@ -155,13 +211,13 @@ export default function ContributionChart({
         <div className="min-w-0">
           {!isRealCalendar && (
             <p className="mb-4 text-xs leading-5 text-warning">
-              GitHub&apos;s contribution calendar is temporarily unavailable.
-              Cells currently represent latest public repository pushes.
+              GitHub&apos;s contribution calendar is temporarily unavailable, so
+              this chart shows repository pushes instead.
             </p>
           )}
 
           {/* Scrolls sideways on a phone; focus moving into a hidden week scrolls it into view. */}
-          <div className="overflow-x-auto pb-3">
+          <div ref={scrollerRef} className="overflow-x-auto pb-3">
             <div className="w-max min-w-full">
               <div
                 className="relative mb-2 ml-10 h-4 text-[10px] text-muted"
@@ -197,7 +253,9 @@ export default function ContributionChart({
                         className="w-[37px] p-0 text-left align-middle text-[10px] font-normal leading-3 text-muted"
                       >
                         <span aria-hidden="true">
-                          {VISIBLE_WEEKDAYS.has(rowIndex) ? WEEKDAYS[rowIndex].slice(0, 3) : ""}
+                          {VISIBLE_WEEKDAYS.has(rowIndex)
+                            ? WEEKDAYS[rowIndex].slice(0, 3)
+                            : ""}
                         </span>
                         <span className="sr-only">{WEEKDAYS[rowIndex]}</span>
                       </th>
@@ -212,9 +270,13 @@ export default function ContributionChart({
                             aria-label={cell.label}
                             className={`heat-cell focus-ring cursor-pointer p-0 ${
                               // A tapped or clicked day stays marked: focus-visible doesn't show for a pointer.
-                              selectedIndex === cell.index ? "outline outline-2 outline-offset-1 outline-primary" : ""
+                              selectedIndex === cell.index
+                                ? "outline outline-2 outline-offset-1 outline-primary"
+                                : ""
                             }`}
-                            style={{ backgroundColor: getLevelColor(cell.day.level) }}
+                            style={{
+                              backgroundColor: getLevelColor(cell.day.level),
+                            }}
                             onKeyDown={(event) => onKeyDown(event, cell)}
                             onFocus={() => {
                               setFocusIndex(cell.index);
@@ -238,10 +300,17 @@ export default function ContributionChart({
             </div>
           </div>
 
-          <div className="mt-2 flex items-center justify-end gap-2 text-[10px] text-muted" aria-label="Contribution intensity from less to more">
+          <div
+            className="mt-2 flex items-center justify-end gap-2 text-[10px] text-muted"
+            aria-label={wording.legendLabel}
+          >
             <span>Less</span>
             {([0, 1, 2, 3, 4] as const).map((level) => (
-              <span key={level} className="h-3 w-3 rounded-[2px]" style={{ backgroundColor: getLevelColor(level) }} />
+              <span
+                key={level}
+                className="h-3 w-3 rounded-[2px]"
+                style={{ backgroundColor: getLevelColor(level) }}
+              />
             ))}
             <span>More</span>
           </div>
@@ -253,29 +322,54 @@ export default function ContributionChart({
           <p className="mt-3 min-h-6 text-sm">
             {shown ? (
               <>
-                <strong className="font-semibold">{countLabel(shown.day.count)}</strong>
-                <span className="text-muted"> · {longDate.format(dateFromIso(shown.day.date))}</span>
+                <strong className="font-semibold">
+                  {wording.count(shown.day.count)}
+                </strong>
+                <span className="text-muted">
+                  {" "}
+                  · {longDate.format(dateFromIso(shown.day.date))}
+                </span>
               </>
             ) : (
               <span className="text-xs text-muted">
-                Tap or hover a day to see its count. By keyboard, Tab into the calendar and use the arrow keys.
+                Tap or hover a day, or use the controls below, to see its count.
+                By keyboard, Tab into the calendar and use the arrow keys.
               </span>
             )}
           </p>
+          <DaySelector
+            days={cells.map((cell) => cell.day)}
+            index={selectedIndex ?? cells.length - 1}
+            onSelect={pickDay}
+          />
+          <p role="status" className="sr-only">
+            {announcement}
+          </p>
           <p id="contribution-help" className="sr-only">
-            Arrow keys move by day and week. Home and End go to the first and last of a weekday.
+            Arrow keys move by day and week. Home and End go to the first and
+            last of a weekday.
           </p>
         </div>
 
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           {[
-            [isRealCalendar ? "Total contributions" : "Updated repositories", formatCompactNumber(contributions.totalContributions)],
+            [
+              wording.totalLabel,
+              formatCompactNumber(contributions.totalContributions),
+            ],
             ["Active repositories", activity.activeReposCount],
-            ["Monthly average", activity.averageContributionsPerMonth],
+            [
+              wording.averageLabel,
+              // Some activity must not read as none after rounding.
+              activity.averageContributionsPerMonth ||
+                (contributions.totalContributions ? "<1" : 0),
+            ],
             ["Most active month", activity.mostActiveMonth],
           ].map(([term, detail]) => (
             <div key={term}>
-              <dt className="text-[11px] uppercase tracking-wider text-muted">{term}</dt>
+              <dt className="text-[11px] uppercase tracking-wider text-muted">
+                {term}
+              </dt>
               <dd className="mt-1.5 font-mono text-sm">{detail}</dd>
             </div>
           ))}

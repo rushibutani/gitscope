@@ -1,7 +1,10 @@
 import type { AnalysisCoverage } from "../../types/github";
 
 /** True when the account has more public repositories than were fetched. */
-export function isPartialSample({ publicRepos, fetchedRepos }: AnalysisCoverage) {
+export function isPartialSample({
+  publicRepos,
+  fetchedRepos,
+}: AnalysisCoverage) {
   return publicRepos > fetchedRepos;
 }
 
@@ -34,4 +37,23 @@ export function noOriginalsMessage(coverage: AnalysisCoverage) {
     detail:
       "This account has no public repositories, so there are no language or repository insights.",
   };
+}
+
+/** Says what the language percentages are a share of, and what is missing. */
+export function languageNote({
+  languageRepos: read,
+  languageReposAttempted: attempted,
+}: AnalysisCoverage) {
+  if (!read) {
+    return "Languages by code size. The repository languages couldn’t be read for this analysis.";
+  }
+  let sample: string;
+  if (read < attempted) {
+    sample = `${read} of the ${attempted} most recently updated original repositories; the rest couldn’t be read`;
+  } else if (read === 1) {
+    sample = "the most recently updated original repository";
+  } else {
+    sample = `the ${read} most recently updated original repositories`;
+  }
+  return `Share of code by size, across ${sample}. Forks aren’t counted.`;
 }

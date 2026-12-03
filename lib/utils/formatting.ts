@@ -7,6 +7,7 @@ export function formatDate(dateString: string): string {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -19,13 +20,6 @@ export function formatBytes(bytes: number): string {
   const sizes = ["Bytes", "KB", "MB", "GB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
-}
-
-/**
- * Format number with locale string
- */
-export function formatNumber(num: number): string {
-  return num.toLocaleString();
 }
 
 export function formatCompactNumber(num: number): string {

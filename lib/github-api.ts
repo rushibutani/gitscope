@@ -244,46 +244,31 @@ export async function fetchPublicContributionCalendar(
  * not presented as a commit or GitHub contribution count.
  */
 export async function generateContributionCalendar(
-  repositories: GitHubRepository[]
+  repositories: GitHubRepository[],
+  now = new Date()
 ): Promise<ContributionCalendar> {
-  const now = new Date();
-  const oneYearAgo = new Date(
-    now.getFullYear() - 1,
-    now.getMonth(),
-    now.getDate()
+  // Every date here is a UTC date, matching pushed_at and the date keys.
+  const start = Date.UTC(
+    now.getUTCFullYear() - 1,
+    now.getUTCMonth(),
+    now.getUTCDate()
   );
+  const dayKey = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-  // Create a map of dates to contribution counts
-  const contributionMap = new Map<string, number>();
-
-  // Initialize all dates in the past year with 0 contributions
-  let currentDate = new Date(oneYearAgo);
-  while (currentDate <= now) {
-    const dateStr = currentDate.toISOString().split("T")[0];
-    contributionMap.set(dateStr, 0);
-    currentDate.setDate(currentDate.getDate() + 1);
-  }
-
-  // Record repository update signals from public pushed_at timestamps.
+  const pushes = new Map<string, number>();
   repositories.forEach((repo) => {
-    const pushedDate = new Date(repo.pushed_at);
-    if (pushedDate >= oneYearAgo && pushedDate <= now) {
-      const dateStr = pushedDate.toISOString().split("T")[0];
-      const current = contributionMap.get(dateStr) || 0;
-      contributionMap.set(dateStr, current + 1);
+    const pushed = new Date(repo.pushed_at).getTime();
+    if (pushed >= start && pushed <= now.getTime()) {
+      pushes.set(dayKey(pushed), (pushes.get(dayKey(pushed)) || 0) + 1);
     }
   });
 
-  // Convert to week-based structure
   const weeks: ContributionWeek[] = [];
-  let currentWeek: ContributionWeek = { contributionDays: [] };
-
-  currentDate = new Date(oneYearAgo);
   let totalContributions = 0;
-
-  while (currentDate <= now) {
-    const dateStr = currentDate.toISOString().split("T")[0];
-    const count = contributionMap.get(dateStr) || 0;
+  // UTC days are all the same length: there is no daylight saving to skip.
+  for (let time = start; time <= now.getTime(); time += 86_400_000) {
+    const date = dayKey(time);
+    const count = pushes.get(date) || 0;
     totalContributions += count;
 
     let level: 0 | 1 | 2 | 3 | 4 = 0;
@@ -292,26 +277,11 @@ export async function generateContributionCalendar(
     if (count >= 4) level = 3;
     if (count >= 6) level = 4;
 
-    currentWeek.contributionDays.push({
-      date: dateStr,
-      count,
-      level,
-    });
-
-    // Start new week on Sunday
-    if (currentDate.getDay() === 6) {
-      weeks.push(currentWeek);
-      currentWeek = { contributionDays: [] };
+    // Start a new week on Sunday
+    if (!weeks.length || new Date(time).getUTCDay() === 0) {
+      weeks.push({ contributionDays: [] });
     }
-
-    currentDate.setDate(currentDate.getDate() + 1);
-  }
-
-  // The range usually ends mid-week. Always retain that final partial week;
-  // comparing timestamps with `now` is unreliable across daylight-saving
-  // changes and previously caused the last cell to be omitted.
-  if (currentWeek.contributionDays.length > 0) {
-    weeks.push(currentWeek);
+    weeks[weeks.length - 1].contributionDays.push({ date, count, level });
   }
 
   return {

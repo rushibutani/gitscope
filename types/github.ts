@@ -87,16 +87,13 @@ export interface RepositoryDisplay {
   languageColor: string;
   updatedAt: string;
   updatedAtIso: string;
-  isStale: boolean;
   url: string;
 }
 
 export interface ActivityMetrics {
-  score: number;
   totalContributions: number;
   averageContributionsPerMonth: number;
   mostActiveMonth: string;
-  recentActivityLevel: "high" | "medium" | "low" | "none";
   totalStars: number;
   activeReposCount: number;
 }
@@ -109,6 +106,8 @@ export interface AnalysisCoverage {
   fetchedRepos: number;
   /** Original repositories whose languages were read: the most recently updated, up to 10. */
   languageRepos: number;
+  /** How many were tried; more than `languageRepos` means some reads failed. */
+  languageReposAttempted: number;
 }
 
 export interface GitHubAnalytics {
