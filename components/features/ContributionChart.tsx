@@ -347,6 +347,7 @@ export default function ContributionChart({
           </p>
           <DaySelector
             days={cells.map((cell) => cell.day)}
+            labels={cells.map((cell) => cell.label)}
             index={selectedIndex ?? cells.length - 1}
             onSelect={pickDay}
           />

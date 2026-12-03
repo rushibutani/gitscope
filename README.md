@@ -10,7 +10,7 @@ GitScope helps you understand a public GitHub profile and find a repository wort
 
 - **Profile overview**: avatar, bio, location, company, join date, followers, following and public repository count
 - **Headline figures**: stars and forks on the analyzed repositories, and contributions, each labelled with what it covers
-- **Contribution calendar**: the 12 months GitHub shows on the profile. Pick a day by tap, hover, keyboard (one Tab stop, arrow keys between days), the previous and next day buttons, or the date field
+- **Contribution calendar**: the 12 months GitHub shows on the profile. Pick a day by tap, hover, keyboard (one Tab stop, arrow keys between days), the previous and next day buttons, or the date picker
 - **Languages**: bars showing each language's share of bytes in the analyzed repositories
 - **Highlights and signals**: leaders by stars, forks and latest push, plus plain observations from the same data
 - **Repository explorer**: a searchable table of original repositories, sortable by every column, shown 20 at a time

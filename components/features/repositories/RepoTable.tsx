@@ -19,6 +19,11 @@ import RepoRow from "./RepoRow";
 
 const PAGE_SIZE = 20;
 
+const SORT_CHOICES = SORT_OPTIONS.map(({ key, direction, label }) => ({
+  value: `${key}:${direction}`,
+  label,
+}));
+
 const COLUMN_WIDTHS: Record<SortKey, string> = {
   name: "",
   language: "w-[156px]",
@@ -86,31 +91,20 @@ export default function RepoTable({
               placeholder="Search repositories…"
             />
           </label>
-          <label className="md:hidden">
-            <span className="sr-only">Sort repositories</span>
-            <Select
-              className="min-w-48"
-              value={`${sort.key}:${sort.direction}`}
-              onChange={(event) => {
-                const option = SORT_OPTIONS.find(
-                  ({ key, direction }) =>
-                    `${key}:${direction}` === event.target.value
-                );
-                if (option) {
-                  applySort({ key: option.key, direction: option.direction });
-                }
-              }}
-            >
-              {SORT_OPTIONS.map(({ key, direction, label }) => (
-                <option
-                  key={`${key}:${direction}`}
-                  value={`${key}:${direction}`}
-                >
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </label>
+          <Select
+            label="Sort repositories"
+            className="min-w-48 md:hidden"
+            value={`${sort.key}:${sort.direction}`}
+            options={SORT_CHOICES}
+            onChange={(value) => {
+              const option = SORT_OPTIONS.find(
+                ({ key, direction }) => `${key}:${direction}` === value
+              );
+              if (option) {
+                applySort({ key: option.key, direction: option.direction });
+              }
+            }}
+          />
         </div>
       </div>
 
