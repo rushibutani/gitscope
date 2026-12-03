@@ -1,14 +1,15 @@
-import {
+import type {
   GitHubUser,
   GitHubRepository,
   ContributionCalendar,
   ContributionWeek,
   ApiError,
 } from "../types/github";
-import { env } from "../env";
-import { retryWithBackoff } from "./utils/retry";
-import { logger } from "./utils/logger";
-import { parseContributionCalendar } from "./utils/calendar-parser";
+import { env } from "../env.ts";
+import { REQUEST_LIMITS } from "./constants/thresholds.ts";
+import { retryWithBackoff } from "./utils/retry.ts";
+import { logger } from "./utils/logger.ts";
+import { parseContributionCalendar } from "./utils/calendar-parser.ts";
 
 const GITHUB_API_BASE = "https://api.github.com";
 let configuredTokenIsUsable = true;
@@ -45,33 +46,76 @@ export const LANGUAGE_COLORS: Record<string, string> = {
 };
 
 export class GitHubApiError extends Error {
-  constructor(
-    message: string,
-    public status: number,
-    public type: ApiError["type"]
-  ) {
+  status: number;
+  type: ApiError["type"];
+
+  constructor(message: string, status: number, type: ApiError["type"]) {
     super(message);
     this.name = "GitHubApiError";
+    this.status = status;
+    this.type = type;
   }
 }
 
-async function fetchWithErrorHandling<T>(url: string): Promise<T> {
+function waitMessage(seconds: number) {
+  if (!Number.isFinite(seconds)) return " Please try again shortly.";
+  if (seconds <= 0) return " You can try searching again now.";
+  const minutes = Math.ceil(seconds / 60);
+  return ` Please try again in ${minutes} minute${minutes > 1 ? "s" : ""}.`;
+}
+
+/**
+ * GitHub signals both primary and secondary limits with 403 or 429.
+ * Returns null for a 403 that is not a limit.
+ */
+async function rateLimitError(response: Response) {
+  const { status, headers } = response;
+  if (status !== 403 && status !== 429) return null;
+
+  const retryAfter = headers.get("Retry-After");
+  const exhausted = headers.get("X-RateLimit-Remaining") === "0";
+  const limited =
+    status === 429 ||
+    retryAfter !== null ||
+    exhausted ||
+    /rate limit/i.test(await response.text().catch(() => ""));
+  if (!limited) return null;
+
+  const reset = headers.get("X-RateLimit-Reset");
+  let seconds = NaN;
+  if (retryAfter !== null) seconds = Number(retryAfter);
+  else if (exhausted && reset) seconds = Number(reset) - Date.now() / 1000;
+
+  return new GitHubApiError(
+    `Too many searches right now.${waitMessage(seconds)}`,
+    status,
+    "rate_limit"
+  );
+}
+
+async function fetchWithErrorHandling<T>(
+  url: string,
+  signal?: AbortSignal
+): Promise<T> {
   return retryWithBackoff(
     async () => {
       try {
-        const headers: HeadersInit = {
+        const attempt = AbortSignal.timeout(REQUEST_LIMITS.ATTEMPT_MS);
+        const init = {
+          signal: signal ? AbortSignal.any([signal, attempt]) : attempt,
+          next: { revalidate: 3600 }, // Cache for 1 hour
+        };
+        const headers: Record<string, string> = {
           Accept: "application/vnd.github.v3+json",
         };
 
         // Use GitHub token if available (increases rate limit from 60 to 5000/hour)
         const token = configuredTokenIsUsable ? env.GITHUB_TOKEN : undefined;
-        if (token) {
-          headers.Authorization = `Bearer ${token}`;
-        }
-
         let response = await fetch(url, {
-          headers,
-          next: { revalidate: 3600 }, // Cache for 1 hour
+          ...init,
+          headers: token
+            ? { ...headers, Authorization: `Bearer ${token}` }
+            : headers,
         });
 
         // A token is optional for every endpoint used by this application.
@@ -79,15 +123,8 @@ async function fetchWithErrorHandling<T>(url: string): Promise<T> {
         // public request without credentials instead of failing the profile.
         if (response.status === 401 && token) {
           configuredTokenIsUsable = false;
-          logger.warn("GitHub token was rejected; retrying anonymously", {
-            url,
-          });
-          response = await fetch(url, {
-            headers: {
-              Accept: "application/vnd.github.v3+json",
-            },
-            next: { revalidate: 3600 },
-          });
+          logger.warn("GitHub token was rejected; retrying anonymously");
+          response = await fetch(url, { ...init, headers });
         }
 
         if (!response.ok) {
@@ -103,33 +140,8 @@ async function fetchWithErrorHandling<T>(url: string): Promise<T> {
             throw new GitHubApiError("GitHub user not found", 404, "not_found");
           }
 
-          if (response.status === 403) {
-            const rateLimitRemaining = response.headers.get(
-              "X-RateLimit-Remaining"
-            );
-            const rateLimitReset = response.headers.get("X-RateLimit-Reset");
-            const rateLimitLimit = response.headers.get("X-RateLimit-Limit");
-
-            if (rateLimitRemaining === "0") {
-              let resetMessage = "";
-              if (rateLimitReset) {
-                const resetDate = new Date(Number(rateLimitReset) * 1000);
-                const minutesUntilReset = Math.ceil(
-                  (resetDate.getTime() - Date.now()) / 60000
-                );
-                resetMessage =
-                  minutesUntilReset > 0
-                    ? ` Please try again in ${minutesUntilReset} minute${minutesUntilReset > 1 ? "s" : ""}.`
-                    : " You can try searching again now.";
-              }
-
-              throw new GitHubApiError(
-                `Too many searches right now.${resetMessage}`,
-                403,
-                "rate_limit"
-              );
-            }
-          }
+          const limited = await rateLimitError(response);
+          if (limited) throw limited;
 
           throw new GitHubApiError(
             `GitHub API error: ${response.statusText}`,
@@ -138,7 +150,7 @@ async function fetchWithErrorHandling<T>(url: string): Promise<T> {
           );
         }
 
-        return response.json();
+        return await response.json();
       } catch (error) {
         if (error instanceof GitHubApiError) {
           throw error;
@@ -153,10 +165,10 @@ async function fetchWithErrorHandling<T>(url: string): Promise<T> {
     },
     {
       maxAttempts: 3,
+      signal,
       onRetry: (attempt, error) => {
         logger.info("Retrying GitHub API request", {
           attempt,
-          url,
           error: error.message,
         });
       },
@@ -164,28 +176,34 @@ async function fetchWithErrorHandling<T>(url: string): Promise<T> {
   );
 }
 
-export async function fetchUserProfile(username: string): Promise<GitHubUser> {
+export async function fetchUserProfile(
+  username: string,
+  signal?: AbortSignal
+): Promise<GitHubUser> {
   return fetchWithErrorHandling<GitHubUser>(
-    `${GITHUB_API_BASE}/users/${username}`
+    `${GITHUB_API_BASE}/users/${username}`,
+    signal
   );
 }
 
 export async function fetchUserRepositories(
-  username: string
+  username: string,
+  signal?: AbortSignal
 ): Promise<GitHubRepository[]> {
-  const repos = await fetchWithErrorHandling<GitHubRepository[]>(
-    `${GITHUB_API_BASE}/users/${username}/repos?per_page=100&sort=updated`
+  return fetchWithErrorHandling<GitHubRepository[]>(
+    `${GITHUB_API_BASE}/users/${username}/repos?per_page=100&sort=updated`,
+    signal
   );
-
-  return repos;
 }
 
 export async function fetchRepositoryLanguages(
   owner: string,
-  repo: string
+  repo: string,
+  signal?: AbortSignal
 ): Promise<Record<string, number>> {
   return fetchWithErrorHandling<Record<string, number>>(
-    `${GITHUB_API_BASE}/repos/${owner}/${repo}/languages`
+    `${GITHUB_API_BASE}/repos/${owner}/${repo}/languages`,
+    signal
   );
 }
 
@@ -195,7 +213,8 @@ export async function fetchRepositoryLanguages(
  * profile endpoint includes exact daily counts and GitHub's intensity levels.
  */
 export async function fetchPublicContributionCalendar(
-  username: string
+  username: string,
+  signal?: AbortSignal
 ): Promise<ContributionCalendar> {
   const response = await fetch(
     `https://github.com/users/${encodeURIComponent(username)}/contributions`,
@@ -204,6 +223,7 @@ export async function fetchPublicContributionCalendar(
         Accept: "text/html",
         "User-Agent": "gitscope",
       },
+      signal,
       next: { revalidate: 3600 },
     }
   );

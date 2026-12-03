@@ -17,11 +17,12 @@ When goals conflict, rank them: security and correct data, accessibility, user e
 ## Find the active code
 
 - Search and navigation start in `app/page.tsx` and `app/ClientPage.tsx`. Follow their imports before editing a similarly named component; some are unused.
-- Data flows `app/actions/github.ts` → `lib/github-api.ts` → `lib/transformers.ts` → `types/github.ts`. The dashboard lives in `components/features/`.
+- A shared profile link is analyzed in `app/page.tsx`; in-app searches go through `app/actions/github.ts`. Both call `getAnalysis` in `lib/analysis.ts`. Use the History API for in-app navigation so the server does not analyze again.
+- Data flows `lib/analysis.ts` → `lib/github-api.ts` → `lib/transformers.ts` → `types/github.ts`. The dashboard lives in `components/features/`.
 
 ## Structure the code
 
-- Keep one job per layer: fetching in `lib/github-api.ts`, pure calculations in `lib/transformers.ts` or `lib/utils/`, shared types in `types/`, limits in `lib/constants/`, presentation in `components/`.
+- Keep one job per layer: fetching in `lib/github-api.ts`, pure calculations in `lib/transformers.ts` or `lib/utils/`, shared types in `types/`, orchestration in `lib/analysis.ts`, limits in `lib/constants/`, presentation in `components/`.
 - Prefer Server Components. Add `"use client"` only where state, effects or browser APIs need it, as low in the tree as practical.
 - Put new UI in its own component file. When changing a component inside `app/ClientPage.tsx`, move it out if that keeps the diff reviewable. Do not grow that file or compress markup onto long lines.
 - Avoid `any` and unchecked casts. Handle error and unavailable states in the types.

@@ -1,4 +1,4 @@
-import {
+import type {
   GitHubUser,
   GitHubRepository,
   ProfileData,
@@ -8,14 +8,14 @@ import {
   GitHubAnalytics,
   ContributionCalendar,
 } from "../types/github";
-import { getLanguageColor } from "./github-api";
-import { formatDate, calculateAccountAge } from "./utils/formatting";
+import { getLanguageColor } from "./github-api.ts";
+import { formatDate, calculateAccountAge } from "./utils/formatting.ts";
 import {
   REPO_LIMITS,
   STALENESS_DAYS,
   ACTIVITY_LEVEL_THRESHOLDS,
   ACTIVITY_SCORE_WEIGHTS,
-} from "./constants/thresholds";
+} from "./constants/thresholds.ts";
 
 /**
  * Check if repository is stale (not updated in 6+ months)

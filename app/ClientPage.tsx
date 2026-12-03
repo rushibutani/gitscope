@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import ProfileCard from "../components/features/ProfileCard";
 import ContributionChart from "../components/features/ContributionChart";
 import LanguageChart from "../components/features/LanguageChart";
@@ -11,23 +11,35 @@ import RepositoryHighlights from "../components/features/RepositoryHighlights";
 import ProfileSearchForm, { type ProfileSearchFormProps } from "../components/layout/ProfileSearchForm";
 import Footer from "./_components/Footer";
 import { fetchGitHubAnalytics } from "./actions/github";
+import type { AnalysisResult } from "../lib/analysis";
+import { normalizeUsername, parseUsername } from "../lib/utils/username";
 import type { ApiError, GitHubAnalytics } from "../types/github";
 import { ActivityIcon, ExternalLinkIcon, GitHubIcon, LayersIcon, RepositoryIcon } from "../components/ui";
 import { noOriginalsMessage } from "../lib/utils/coverage";
 import GitScopeBrand from "../components/brand/GitScopeBrand";
 
 type PageState = "empty" | "loading" | "error" | "success";
-const normalizeUsername = (value: string) => value.trim().replace(/^@+/, "");
+const SITE_TITLE = "GitScope — GitHub Developer Insights";
 
-export default function ClientPage() {
+/** Next.js keeps useSearchParams and Back/Forward in step with the History API. */
+function navigate(url: string) {
+  if (url !== window.location.pathname + window.location.search) {
+    window.history.pushState(null, "", url);
+  }
+}
+
+type Initial = { user: string; result: AnalysisResult };
+
+export default function ClientPage({ initial }: { initial?: Initial }) {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const initialUser = normalizeUsername(searchParams.get("user") || "");
+  // The server's analysis applies only to the profile it was made for.
+  const served = initial && normalizeUsername(initial.user) === initialUser ? initial.result : undefined;
   const [searchValue, setSearchValue] = useState(initialUser);
   const [username, setUsername] = useState(initialUser);
-  const [pageState, setPageState] = useState<PageState>(initialUser ? "loading" : "empty");
-  const [analytics, setAnalytics] = useState<GitHubAnalytics | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
+  const [pageState, setPageState] = useState<PageState>(!initialUser ? "empty" : served?.data ? "success" : served?.error ? "error" : "loading");
+  const [analytics, setAnalytics] = useState<GitHubAnalytics | null>(served?.data ?? null);
+  const [error, setError] = useState<ApiError | null>(served?.error ?? null);
   const [validation, setValidation] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -61,11 +73,20 @@ export default function ClientPage() {
     }
     const isCurrentUser = urlUser.toLowerCase() === username.toLowerCase();
     const requestAlreadyStarted = requestIdRef.current > 0;
+    // Already rendered by the server, whether it succeeded or failed.
+    if (isCurrentUser && !requestAlreadyStarted && served) return;
     if (isCurrentUser && (pageState === "success" || (pageState === "loading" && requestAlreadyStarted))) return;
     setUsername(urlUser); setSearchValue(urlUser); void loadProfile(urlUser);
     // Reconcile state from the URL so browser Back and Forward restore profiles.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
+  // In-app navigation does not rerender metadata, so keep the tab title current.
+  useEffect(() => {
+    if (pageState === "empty") document.title = SITE_TITLE;
+    else if (pageState === "success" && analytics) document.title = `${analytics.profile.name} (@${analytics.profile.username}) — GitScope`;
+    else if (pageState === "loading") document.title = `@${username} — GitScope`;
+    else document.title = "Profile unavailable — GitScope";
+  }, [pageState, analytics, username]);
   useEffect(() => {
     if (pageState !== "empty") { setHeroPassed(true); return; }
     const hero = heroRef.current;
@@ -90,14 +111,14 @@ export default function ClientPage() {
   function submit(value = searchValue) {
     const clean = normalizeUsername(value);
     if (!clean) { setValidation("Enter a GitHub username to continue."); inputRef.current?.focus(); return; }
-    if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(clean)) { setValidation("Use a valid GitHub username (letters, numbers, and hyphens)."); inputRef.current?.focus(); return; }
+    if (!parseUsername(clean)) { setValidation("Use a valid GitHub username (letters, numbers, and hyphens)."); inputRef.current?.focus(); return; }
     if (loading) return;
     // The URL is the source of truth for the selected profile. Updating
     // `username` here would make the URL-sync effect think this profile was
     // already loaded and skip the request when navigating from one result to
     // another.
     setValidation(""); setSearchValue(clean);
-    router.push(`/?user=${encodeURIComponent(clean.toLowerCase())}`, { scroll: false });
+    navigate(`/?user=${encodeURIComponent(clean.toLowerCase())}`);
   }
   const loading = pageState === "loading";
   const showHeaderSearch = pageState !== "empty" || heroPassed;
@@ -115,7 +136,7 @@ export default function ClientPage() {
     <a href="#main-content" className="skip-link">Skip to content</a>
     <header className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${scrolled ? "border-[#303844] bg-background shadow-[0_8px_24px_rgba(0,0,0,.32)]" : "border-[#272e37] bg-background/95 backdrop-blur-md"}`}>
       <div className={`mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8 ${showHeaderSearch ? "flex-wrap md:flex-nowrap" : "flex-nowrap"}`}>
-        <button onClick={() => { setValidation(""); router.push("/"); }} className="focus-ring shrink-0 rounded-lg text-left">
+        <button onClick={() => { setValidation(""); navigate("/"); }} className="focus-ring shrink-0 rounded-lg text-left">
           <GitScopeBrand />
         </button>
         <div className={`header-actions ${showHeaderSearch ? "header-actions-searching" : ""}`}>
@@ -174,6 +195,6 @@ function ProfileSignals({ analytics }: { analytics: GitHubAnalytics }) {
 function SectionHeading({ title, description }: { title: string; description: string }) { return <div><h2 className="text-xl font-semibold tracking-tight">{title}</h2><p className="mt-1.5 text-sm text-muted">{description}</p></div>; }
 function DashboardSkeleton() { return <div aria-label="Analyzing profile" aria-busy="true" className="space-y-10"><span className="sr-only">Analyzing profile</span><div className="skeleton h-36"/><div className="grid grid-cols-2 gap-px border-y border-border py-6 md:grid-cols-3">{[1,2,3].map(i=><div key={i} className="px-4"><div className="skeleton h-8 w-20"/><div className="skeleton mt-3 h-3 w-24"/></div>)}</div><div className="skeleton h-72"/><div className="grid gap-8 md:grid-cols-2"><div className="skeleton h-72"/><div className="skeleton h-72"/></div><div className="skeleton h-80"/></div>; }
 function ErrorState({ error, username, retry, focusSearch }: { error: ApiError; username: string; retry: () => void; focusSearch: () => void }) {
-  const content = error.type === "not_found" ? ["User not found", `We couldn't find a public GitHub profile for @${username}.`] : error.type === "rate_limit" ? ["GitHub rate limit reached", "GitHub's API limit has been reached. Please try again shortly."] : error.type === "network_error" ? ["Connection interrupted", "The analysis didn't complete. Check your connection and try again."] : ["Something went wrong", "The profile couldn't be analyzed right now. Please try again."];
+  const content = error.type === "not_found" ? ["User not found", `We couldn't find a public GitHub profile for @${username}.`] : error.type === "rate_limit" ? ["Request limit reached", error.message] : error.type === "network_error" ? ["Connection interrupted", "The analysis didn't complete. Check your connection and try again."] : ["Something went wrong", "The profile couldn't be analyzed right now. Please try again."];
   return <section role="alert" aria-live="polite" className="mx-auto max-w-xl border-y border-border py-16 text-center"><p className="eyebrow">Analysis unavailable</p><h1 className="mt-4 text-3xl font-semibold tracking-tight">{content[0]}</h1><p className="mt-3 text-sm leading-6 text-muted">{content[1]}</p><div className="mt-7 flex justify-center gap-3"><button className="secondary-button" onClick={focusSearch}>Try another username</button>{error.type !== "not_found" && <button className="primary-button" onClick={retry}>Retry</button>}</div></section>;
 }

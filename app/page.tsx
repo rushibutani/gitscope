@@ -1,63 +1,73 @@
-import { Suspense } from "react";
+import { cache } from "react";
 import type { Metadata } from "next";
 import ClientPage from "./ClientPage";
-import { fetchGitHubAnalytics } from "./actions/github";
+import { getAnalysis } from "../lib/analysis";
+import { SITE_URL } from "../lib/constants/thresholds";
+import { parseUsername } from "../lib/utils/username";
 
 interface PageProps {
-  searchParams: Promise<{ user?: string }>;
+  searchParams: Promise<{ user?: string | string[] }>;
 }
 
-export async function generateMetadata({
-  searchParams,
-}: PageProps): Promise<Metadata> {
-  const params = await searchParams;
-  const username = params.user;
+/** Metadata and the page share one analysis per request. */
+const analyzeOnce = cache(getAnalysis);
 
-  if (!username) {
+async function requestedUser({ searchParams }: PageProps) {
+  const { user } = await searchParams;
+  // Match URLSearchParams.get, which the client uses: the first value wins.
+  return (Array.isArray(user) ? user[0] : user) || "";
+}
+
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const requested = await requestedUser(props);
+  if (!requested) return {};
+
+  const login = parseUsername(requested);
+  const result = login ? await analyzeOnce(login) : undefined;
+  if (!result?.data) {
+    // Keep invalid and failed profiles out of search indexes.
     return {
-      title: "GitScope — GitHub Developer Insights",
-      description:
-        "Explore public GitHub profiles through repository, language, contribution, and development activity insights.",
+      title: "Profile unavailable — GitScope",
+      robots: { index: false },
+      alternates: { canonical: null },
     };
   }
 
-  // Try to fetch basic info for better metadata (silent fail)
-  try {
-    const result = await fetchGitHubAnalytics(username);
-    if (result.data) {
-      const { profile } = result.data;
-      return {
-        title: `${profile.name} (@${profile.username}) — GitScope`,
-        description: `Explore public GitHub repository, language, contribution, and activity insights for @${profile.username}.`,
-        openGraph: {
-          title: `${profile.name} (@${profile.username}) — GitScope`,
-          description:
-            profile.bio ||
-            `Explore public GitHub repository, language, contribution, and activity insights for @${profile.username}.`,
-          images: [profile.avatarUrl],
-        },
-      };
-    }
-  } catch (error) {
-    // Silent fail - use default metadata
-  }
-
+  const { profile } = result.data;
+  const title = `${profile.name} (@${profile.username}) — GitScope`;
+  const description = `Explore public GitHub repository, language, contribution, and activity insights for @${profile.username}.`;
   return {
-    title: `@${username} — GitScope`,
-    description: `Explore public GitHub repository, language, contribution, and activity insights for @${username}.`,
+    title,
+    description,
+    // The page renders these tags: Next.js drops the query from a "/" URL.
+    alternates: { canonical: null },
+    openGraph: {
+      type: "website",
+      siteName: "GitScope",
+      title,
+      description: profile.bio || description,
+      images: [profile.avatarUrl],
+    },
   };
 }
 
-export default function HomePage() {
+export default async function HomePage(props: PageProps) {
+  const requested = await requestedUser(props);
+  // No Suspense fallback here: a shared link gets complete HTML.
+  const initial = requested
+    ? { user: requested, result: await analyzeOnce(requested) }
+    : undefined;
+  const login = initial?.result.data?.profile.username.toLowerCase();
+  const url = login ? `${SITE_URL}/?user=${login}` : undefined;
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
-        </div>
-      }
-    >
-      <ClientPage />
-    </Suspense>
+    <>
+      {url && (
+        <>
+          <link rel="canonical" href={url} />
+          <meta property="og:url" content={url} />
+        </>
+      )}
+      <ClientPage initial={initial} />
+    </>
   );
 }

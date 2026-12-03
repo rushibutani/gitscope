@@ -23,7 +23,7 @@ export default function MetricStrip({
       <div className="metric-strip">
         {metrics.map(([label, value]) => (
           <div key={label} className="metric-item">
-            <strong title={value.toLocaleString()}>
+            <strong title={value.toLocaleString("en-US")}>
               {formatCompactNumber(value)}
             </strong>
             <span>{label}</span>
