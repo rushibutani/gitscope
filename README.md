@@ -62,7 +62,7 @@ app/
 
 ### Prerequisites
 
-- Node.js 18+ and npm/yarn/pnpm
+- Node.js 20.9+ and npm/yarn/pnpm
 - GitHub account (for API testing)
 
 ### Installation
@@ -95,20 +95,21 @@ For production deployment, add a GitHub Personal Access Token:
 
 ```bash
 # Create .env.local file
-cp .env.local.example .env.local
+cp .env.example .env.local
 ```
 
 Then add your token to `.env.local`:
 
 ```bash
-GITHUB_TOKEN=ghp_your_token_here
+GITHUB_TOKEN=github_pat_your_token_here
 ```
 
 **How to create a token:**
 
-1. Go to GitHub Settings → Developer Settings → Personal Access Tokens → Tokens (classic)
-2. Generate new token (no special scopes needed for public data)
-3. Copy and paste into `.env.local`
+1. Go to GitHub Settings → Developer settings → Personal access tokens → [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new)
+2. Set an expiry date and keep repository access at **Public repositories** (read-only)
+3. Add no permissions
+4. Copy the token into `.env.local`
 
 ⚠️ **Security Note:** The token is used **server-side only** and never exposed to the browser. It's automatically ignored by git.
 
@@ -223,7 +224,7 @@ The activity score (0-100) is a composite metric:
 
 ```bash
 # .env.local (never commit this file)
-GITHUB_TOKEN=ghp_your_personal_access_token
+GITHUB_TOKEN=github_pat_your_token_here
 ```
 
 **Why use a token?**
@@ -240,10 +241,12 @@ GITHUB_TOKEN=ghp_your_personal_access_token
 
 **Creating a Token:**
 
-1. GitHub Settings → Developer Settings → Personal Access Tokens → Tokens (classic)
-2. Click "Generate new token (classic)"
-3. **No scopes needed** - public data only
-4. Copy token and add to `.env.local`
+1. Go to GitHub Settings → Developer settings → Personal access tokens → [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new)
+2. Set an expiry date and keep repository access at **Public repositories** (read-only)
+3. Add no permissions
+4. Copy the token into `.env.local`
+
+If you created a classic token with the `public_repo` scope, [revoke it](https://github.com/settings/tokens) and replace it. That scope grants write access to public repositories.
 
 **For Deployment (Vercel/Netlify):**
 Add `GITHUB_TOKEN` as an environment variable in your hosting platform's dashboard.
