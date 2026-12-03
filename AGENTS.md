@@ -60,8 +60,8 @@ When goals conflict, rank them: security and correct data, accessibility, user e
 
 ## Verify
 
-- The project has no test script or test suite yet. A data or logic fix should come with a regression test. Propose the test runner before adding it; until then, use a temporary fixture and say so.
-- Code changes: `npm run lint` and `npx --no-install tsc --noEmit --incremental false`.
+- Always test after developing, before reporting the work as done. `npm test` uses Node's test runner (Node 22.18+) on `tests/`; modules it loads need `.ts` extensions on runtime imports. A data or logic fix comes with a regression test. Also exercise the changed path in the running app.
+- Code changes: `npm test`, `npm run lint` and `npx --no-install tsc --noEmit --incremental false`.
 - Rendering, dependency or configuration changes: also `npm run build`. The build skips lint.
 - UI changes: exercise the changed path in a browser, including failure states. If no browser is available, say what remains unchecked.
 - Instruction-only changes: verify paths and references.

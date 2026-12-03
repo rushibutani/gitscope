@@ -1,5 +1,5 @@
 import type { RepositoryDisplay } from "../../types/github";
-import { formatCompactNumber } from "./formatting";
+import { formatCompactNumber } from "./formatting.ts";
 
 export interface RepositoryHighlight {
   label: string;
