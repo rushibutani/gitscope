@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { env } from "../env";
 
 export default function Error({
   error,
@@ -45,7 +44,7 @@ export default function Error({
           </p>
         </div>
 
-        {env.NODE_ENV === "development" && (
+        {process.env.NODE_ENV === "development" && (
           <div className="bg-surface border border-border rounded-lg p-4 text-left">
             <p className="text-xs text-danger font-mono break-all">
               {error.message}

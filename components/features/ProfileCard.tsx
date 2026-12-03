@@ -2,9 +2,10 @@ import Image from "next/image";
 import type { ProfileData } from "../../types/github";
 import { CalendarIcon, CompanyIcon, ExternalLinkIcon, LocationIcon } from "../ui";
 import { formatCompactNumber } from "../../lib/utils/formatting";
+import { safeWebsiteUrl } from "../../lib/utils/url";
 
 export default function ProfileCard({ profile }: { profile: ProfileData }) {
-  const website = profile.blog && (profile.blog.startsWith("http") ? profile.blog : `https://${profile.blog}`);
+  const website = safeWebsiteUrl(profile.blog);
   return <section aria-labelledby="profile-title" className="border-b border-border pb-10">
     <p className="eyebrow mb-6">Profile overview</p>
     <div className="grid gap-7 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(230px,auto)] lg:items-center">
