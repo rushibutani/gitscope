@@ -88,17 +88,3 @@ export async function retryWithBackoff<T>(
 
   throw lastError;
 }
-
-/**
- * Create a retryable version of a function
- * @param fn Function to make retryable
- * @param options Retry configuration
- * @returns Wrapped function with retry logic
- */
-export function withRetry<T extends (...args: any[]) => Promise<any>>(
-  fn: T,
-  options: RetryOptions = {}
-): T {
-  return ((...args: Parameters<T>) =>
-    retryWithBackoff(() => fn(...args), options)) as T;
-}

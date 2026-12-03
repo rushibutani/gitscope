@@ -190,6 +190,8 @@ export async function fetchUserRepositories(
   username: string,
   signal?: AbortSignal
 ): Promise<GitHubRepository[]> {
+  // Chosen by update, not push: sampling by push drops popular repositories that
+  // are stable, and their stars with them. Recency figures still use pushed_at.
   return fetchWithErrorHandling<GitHubRepository[]>(
     `${GITHUB_API_BASE}/users/${username}/repos?per_page=100&sort=updated`,
     signal
@@ -257,6 +259,7 @@ export async function generateContributionCalendar(
 
   const pushes = new Map<string, number>();
   repositories.forEach((repo) => {
+    if (!repo.pushed_at) return;
     const pushed = new Date(repo.pushed_at).getTime();
     if (pushed >= start && pushed <= now.getTime()) {
       pushes.set(dayKey(pushed), (pushes.get(dayKey(pushed)) || 0) + 1);

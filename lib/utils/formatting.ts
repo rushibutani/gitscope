@@ -29,21 +29,3 @@ export function formatCompactNumber(num: number): string {
     maximumFractionDigits: num < 10000 ? 1 : 0,
   }).format(num);
 }
-
-/**
- * Calculate account age in human-readable format
- */
-export function calculateAccountAge(createdAt: string): string {
-  const created = new Date(createdAt);
-  const now = new Date();
-  const diffTime = Math.abs(now.getTime() - created.getTime());
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-  const years = Math.floor(diffDays / 365);
-  const months = Math.floor((diffDays % 365) / 30);
-
-  if (years > 0) {
-    return months > 0 ? `${years}y ${months}mo` : `${years}y`;
-  }
-  return months > 0 ? `${months}mo` : `${diffDays}d`;
-}

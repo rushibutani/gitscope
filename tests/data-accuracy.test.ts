@@ -4,10 +4,13 @@ import { generateContributionCalendar } from "../lib/github-api.ts";
 import {
   aggregateLanguageStats,
   calculateActivityMetrics,
+  transformRepositories,
 } from "../lib/transformers.ts";
 import { activityWording } from "../lib/utils/activity-wording.ts";
 import { languageNote } from "../lib/utils/coverage.ts";
 import { formatDate } from "../lib/utils/formatting.ts";
+import { pickHighlights } from "../lib/utils/highlights.ts";
+import { sortRepositories } from "../lib/utils/repo-sort.ts";
 import type { ContributionCalendar, GitHubRepository } from "../types/github";
 
 // Run in a zone ahead of UTC, where local-time arithmetic used to lose a day.
@@ -50,6 +53,61 @@ describe("fallback calendar", () => {
       1
     );
     assert.equal(calendar.totalContributions, 1);
+  });
+});
+
+describe("repository recency", () => {
+  // `updated_at` is recent on all of them, as it is on popular accounts.
+  const named = (name: string, pushed_at: string | null) =>
+    ({
+      name,
+      pushed_at,
+      updated_at: "2026-12-03T00:00:00Z",
+      fork: false,
+      stargazers_count: 0,
+      forks_count: 0,
+    }) as GitHubRepository;
+  const input = [
+    named("stale", "2026-01-15T00:00:00Z"),
+    named("fresh", "2026-11-20T00:00:00Z"),
+    named("never", null),
+  ];
+  const empty: ContributionCalendar = {
+    source: "github",
+    totalContributions: 0,
+    weeks: [],
+  };
+
+  it("counts only pushes from the last three months", () => {
+    const now = new Date("2026-12-04T00:00:00Z");
+    assert.equal(
+      calculateActivityMetrics(input, empty, now).activeReposCount,
+      1
+    );
+  });
+
+  it("dates, sorts and highlights by the latest push", () => {
+    const rows = transformRepositories(input);
+    assert.deepEqual(
+      rows.map((row) => row.pushedAt),
+      ["Jan 15, 2026", "Nov 20, 2026", "Unavailable"]
+    );
+    assert.deepEqual(
+      sortRepositories(rows, { key: "pushed", direction: "desc" }).map(
+        (row) => row.name
+      ),
+      ["fresh", "stale", "never"]
+    );
+    assert.equal(pickHighlights(rows).at(-1)?.repo.name, "fresh");
+    assert.deepEqual(pickHighlights([rows[2]]), []);
+  });
+
+  it("leaves a repository without a push off the fallback calendar", async () => {
+    const calendar = await generateContributionCalendar(
+      input,
+      new Date("2026-12-04T00:00:00Z")
+    );
+    assert.equal(calendar.totalContributions, 2);
   });
 });
 

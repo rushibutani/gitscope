@@ -365,7 +365,7 @@ export default function ContributionChart({
               wording.totalLabel,
               formatCompactNumber(contributions.totalContributions),
             ],
-            ["Active repositories", activity.activeReposCount],
+            ["Repos pushed, last 3 months", activity.activeReposCount],
             [
               wording.averageLabel,
               // Some activity must not read as none after rounding.

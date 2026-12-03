@@ -24,7 +24,7 @@ const COLUMN_WIDTHS: Record<SortKey, string> = {
   language: "w-[156px]",
   stars: "w-[106px]",
   forks: "w-[106px]",
-  updated: "w-[146px]",
+  pushed: "w-[146px]",
 };
 
 /** Which repositories the table holds: all public ones, or only the most recent 100. */

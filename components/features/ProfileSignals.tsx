@@ -40,7 +40,7 @@ export default function ProfileSignals({
     ],
     [
       "Recent maintenance",
-      `${activity.activeReposCount}${latest} repos updated in the last 3 months`,
+      `${activity.activeReposCount}${latest} ${!sampled && activity.activeReposCount === 1 ? "repo" : "repos"} pushed to in the last 3 months`,
     ],
   ];
 

@@ -10,6 +10,7 @@ const realFetch = globalThis.fetch;
 const realLog = console.log;
 const defaults = { ...REQUEST_LIMITS };
 let calls: Route[] = [];
+let urls: string[] = [];
 let handlers: Record<Route, Handler>;
 let active = 0;
 let peak = 0;
@@ -58,6 +59,7 @@ const count = (route: Route) => calls.filter((c) => c === route).length;
 beforeEach(() => {
   console.log = () => {};
   calls = [];
+  urls = [];
   active = peak = 0;
   Object.assign(REQUEST_LIMITS, defaults);
   handlers = {
@@ -76,6 +78,7 @@ beforeEach(() => {
           ? "repos"
           : "profile";
     calls.push(route);
+    urls.push(input);
     if (route === "languages") peak = Math.max(peak, ++active);
     try {
       return await handlers[route](init.signal as AbortSignal);
@@ -92,6 +95,11 @@ afterEach(() => {
 
 // Each test uses its own login, because results are shared between requests.
 describe("getAnalysis", () => {
+  it("samples by update, so stable popular repositories stay in", async () => {
+    await getAnalysis("sampled");
+    assert.ok(urls.some((url) => url.endsWith("per_page=100&sort=updated")));
+  });
+
   it("rejects invalid input without any upstream read", async () => {
     for (const input of ["bad name", "", "a".repeat(101), ["u"], undefined]) {
       const result = await getAnalysis(input);

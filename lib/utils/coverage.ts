@@ -1,5 +1,10 @@
 import type { AnalysisCoverage } from "../../types/github";
 
+/** Account sizes can pass 1,000, so they are grouped like elsewhere. */
+function formatCount(value: number) {
+  return value.toLocaleString("en-US");
+}
+
 /** True when the account has more public repositories than were fetched. */
 export function isPartialSample({
   publicRepos,
@@ -12,7 +17,7 @@ export function isPartialSample({
 export function totalsNote(coverage: AnalysisCoverage, originalRepos: number) {
   const { publicRepos, fetchedRepos } = coverage;
   const scope = isPartialSample(coverage)
-    ? `the latest ${fetchedRepos} of ${publicRepos} public repositories`
+    ? `the latest ${fetchedRepos} of ${formatCount(publicRepos)} public repositories`
     : `${fetchedRepos} public ${fetchedRepos === 1 ? "repository" : "repositories"}`;
   return `Stars and forks count ${originalRepos} original ${originalRepos === 1 ? "repository" : "repositories"} among ${scope}. Forks aren’t counted.`;
 }
@@ -22,7 +27,7 @@ export function noOriginalsMessage(coverage: AnalysisCoverage) {
   if (isPartialSample(coverage)) {
     return {
       title: "No original repositories in this sample",
-      detail: `The latest ${coverage.fetchedRepos} of ${coverage.publicRepos} public repositories are all forks. Older repositories weren’t read.`,
+      detail: `The latest ${coverage.fetchedRepos} of ${formatCount(coverage.publicRepos)} public repositories are all forks. Older repositories weren’t read.`,
     };
   }
   if (coverage.fetchedRepos > 0) {
