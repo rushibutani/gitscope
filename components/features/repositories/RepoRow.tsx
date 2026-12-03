@@ -8,19 +8,19 @@ function CellLabel({ children }: { children: string }) {
 }
 
 const CELL =
-  "mr-4 mt-3 inline-block text-xs text-muted md:mr-0 md:mt-0 md:table-cell md:px-2 md:py-5 md:align-middle md:last:pr-4";
+  "mr-4 mt-3 inline-block text-xs text-muted md:mr-0 md:mt-0 md:table-cell md:px-2 md:py-5 md:align-middle md:last:pr-5";
 const NUMBER = `${CELL} font-mono tabular-nums md:text-right`;
 
 export default function RepoRow({ repo }: { repo: RepositoryDisplay }) {
   return (
     <tr
       role="row"
-      className="block px-4 py-5 transition-colors duration-150 hover:bg-surface md:table-row md:p-0"
+      className="block px-4 py-5 transition-colors duration-150 hover:bg-row-hover md:table-row md:p-0"
     >
       <th
         role="rowheader"
         scope="row"
-        className="block min-w-0 text-left font-normal md:table-cell md:py-5 md:pl-4 md:pr-2 md:align-middle"
+        className="block min-w-0 text-left font-normal md:table-cell md:py-5 md:pl-5 md:pr-2 md:align-middle"
       >
         <a
           href={repo.url}
@@ -42,7 +42,7 @@ export default function RepoRow({ repo }: { repo: RepositoryDisplay }) {
         <CellLabel>Language</CellLabel>
         <span className="inline-flex items-center gap-2">
           <span
-            className="h-2 w-2 shrink-0 rounded-full"
+            className="swatch h-2.5 w-2.5 shrink-0 rounded-full"
             style={{ backgroundColor: repo.languageColor }}
             aria-hidden="true"
           />

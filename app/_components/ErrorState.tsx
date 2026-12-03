@@ -38,7 +38,7 @@ export default function ErrorState({
   return (
     <section
       role="alert"
-      className="mx-auto max-w-xl border-y border-border py-16 text-center"
+      className="panel mx-auto max-w-xl px-6 py-14 text-center"
     >
       <p className="eyebrow">Analysis unavailable</p>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">{title}</h1>

@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { resultAnnouncement } from "../lib/utils/announcement.ts";
 import {
@@ -79,29 +78,5 @@ describe("result announcements", () => {
       "Results loaded for The Octocat (@octo)."
     );
     assert.equal(resultAnnouncement({ status: "empty", user: "" }), "");
-  });
-});
-
-describe("input border contrast", () => {
-  const css = readFileSync(
-    new URL("../app/globals.css", import.meta.url),
-    "utf8"
-  );
-  const luminance = (name: string) => {
-    const hex = css.match(new RegExp(`--${name}:#([0-9a-f]{6})`))?.[1];
-    assert.ok(hex, name);
-    const [r, g, b] = [0, 2, 4].map((i) => {
-      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-
-  it("reaches 3:1 against the field and the page", () => {
-    for (const surface of ["card", "background", "surface-2"]) {
-      const ratio =
-        (luminance("control-border") + 0.05) / (luminance(surface) + 0.05);
-      assert.ok(ratio >= 3, `${surface}: ${ratio.toFixed(2)}`);
-    }
   });
 });

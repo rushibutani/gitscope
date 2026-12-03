@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <circle cx="14" cy="14" r="9.5" stroke="#edf0f3" stroke-width="2.5"/>
-  <path d="M20.7 20.7 27 27M14 14h7" stroke="#edf0f3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M9.5 17v-2.5M14 17v-5M18.5 17V9" stroke="#3ddc84" stroke-width="2.25" stroke-linecap="round"/>
+  <style>
+    .lens { stroke: #101828; }
+    .bars { stroke: #0a7541; }
+    @media (prefers-color-scheme: dark) {
+      .lens { stroke: #edf1f5; }
+      .bars { stroke: #3ddc84; }
+    }
+  </style>
+  <circle class="lens" cx="14" cy="14" r="9.5" stroke-width="2.5"/>
+  <path class="lens" d="M20.7 20.7 27 27M14 14h7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="bars" d="M9.5 17v-2.5M14 17v-5M18.5 17V9" stroke-width="2.25" stroke-linecap="round"/>
 </svg>

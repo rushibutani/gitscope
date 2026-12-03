@@ -12,10 +12,7 @@ import { safeWebsiteUrl } from "../../lib/utils/url";
 export default function ProfileCard({ profile }: { profile: ProfileData }) {
   const website = safeWebsiteUrl(profile.blog);
   return (
-    <section
-      aria-labelledby="profile-title"
-      className="border-b border-border pb-10"
-    >
+    <section aria-labelledby="profile-title" className="panel panel-body">
       <p className="eyebrow mb-6">Profile overview</p>
       <div className="grid gap-7 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(230px,auto)] lg:items-center">
         <Image
@@ -25,7 +22,7 @@ export default function ProfileCard({ profile }: { profile: ProfileData }) {
           height={96}
           loading="eager"
           fetchPriority="high"
-          className="h-20 w-20 rounded-xl bg-surface object-cover ring-1 ring-border sm:h-24 sm:w-24"
+          className="h-20 w-20 rounded-2xl bg-surface-2 object-cover shadow-[var(--shadow-raised)] ring-1 ring-border-strong sm:h-24 sm:w-24"
         />
         <div className="min-w-0">
           <h1
@@ -81,7 +78,7 @@ export default function ProfileCard({ profile }: { profile: ProfileData }) {
             )}
           </div>
         </div>
-        <dl className="grid grid-cols-3 gap-4 border-t border-border pt-5 text-right sm:gap-6 md:col-span-2 md:text-left lg:col-span-1 lg:text-right lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <dl className="grid grid-cols-3 gap-4 border-t border-border pt-5 sm:gap-6 md:col-span-2 lg:col-span-1 lg:text-right lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           {[
             ["Followers", profile.followers],
             ["Following", profile.following],

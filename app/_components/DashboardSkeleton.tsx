@@ -2,7 +2,7 @@
 export default function DashboardSkeleton() {
   return (
     <div aria-hidden="true" className="space-y-10">
-      <div className="skeleton h-36" />
+      <div className="skeleton h-56" />
       <div className="metric-strip">
         {[1, 2, 3].map((item) => (
           <div key={item} className="metric-item">
