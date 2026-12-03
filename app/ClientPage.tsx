@@ -6,11 +6,13 @@ import ProfileCard from "../components/features/ProfileCard";
 import ContributionChart from "../components/features/ContributionChart";
 import LanguageChart from "../components/features/LanguageChart";
 import RepoTable from "../components/features/repositories/RepoTable";
+import MetricStrip from "../components/features/MetricStrip";
+import RepositoryHighlights from "../components/features/RepositoryHighlights";
 import Footer from "./_components/Footer";
 import { fetchGitHubAnalytics } from "./actions/github";
-import type { ApiError, GitHubAnalytics, RepositoryDisplay } from "../types/github";
+import type { ApiError, GitHubAnalytics } from "../types/github";
 import { ActivityIcon, ExternalLinkIcon, GitHubIcon, LayersIcon, RepositoryIcon, SearchIcon, SpinnerIcon } from "../components/ui";
-import { formatCompactNumber } from "../lib/utils/formatting";
+import { noOriginalsMessage } from "../lib/utils/coverage";
 import GitScopeBrand from "../components/brand/GitScopeBrand";
 
 type PageState = "empty" | "loading" | "error" | "success";
@@ -35,10 +37,17 @@ export default function ClientPage() {
   async function loadProfile(user: string) {
     const requestId = ++requestIdRef.current;
     setPageState("loading"); setError(null);
-    const result = await fetchGitHubAnalytics(user);
-    if (requestId !== requestIdRef.current) return;
-    if (result.error) { setError(result.error); setPageState("error"); return; }
-    if (result.data) { setAnalytics(result.data); setPageState("success"); }
+    try {
+      const result = await fetchGitHubAnalytics(user);
+      if (requestId !== requestIdRef.current) return;
+      if (result.error) { setError(result.error); setPageState("error"); return; }
+      if (result.data) { setAnalytics(result.data); setPageState("success"); }
+    } catch {
+      // The action itself can reject, e.g. when the connection to GitScope drops.
+      if (requestId !== requestIdRef.current) return;
+      setError({ message: "The analysis request did not complete", status: 0, type: "network_error" });
+      setPageState("error");
+    }
   }
 
   useEffect(() => {
@@ -143,10 +152,12 @@ function LandingSearch({ heroRef, ...props }: SearchProps & { heroRef: React.Ref
 
 function Dashboard({ analytics }: { analytics: GitHubAnalytics }) {
   const { profile, activity, repositories, languages, contributions, coverage } = analytics;
-  const totalForks = repositories.reduce((sum, repo) => sum + repo.forks, 0);
+  const noOriginals = noOriginalsMessage(coverage);
+  // The calendar has its own source, so it shows even without original repositories.
   return <div className="space-y-14"><ProfileCard profile={profile} />
-    <section aria-label="Key profile metrics" className="metric-strip">{[["Total stars", activity.totalStars], ["Total forks", totalForks], [contributions.source === "github" ? "Contributions" : "Updated repos", contributions.totalContributions]].map(([label, value]) => <div key={label} className="metric-item"><strong title={Number(value).toLocaleString()}>{formatCompactNumber(Number(value))}</strong><span>{label}</span></div>)}</section>
-    {!repositories.length ? <section className="rounded-xl border border-border bg-surface px-6 py-14 text-center"><p className="eyebrow">No repositories yet</p><h2 className="mt-3 text-2xl font-semibold">Nothing to analyze</h2><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted">This account has no original public repositories, so language, activity, and repository insights aren’t available yet.</p></section> : <><ContributionChart contributions={contributions} activity={activity} />
+    <MetricStrip analytics={analytics} />
+    <ContributionChart contributions={contributions} activity={activity} />
+    {!repositories.length ? <section className="rounded-xl border border-border bg-surface px-6 py-14 text-center"><h2 className="text-2xl font-semibold">{noOriginals.title}</h2><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted">{noOriginals.detail}</p></section> : <>
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,.55fr)]"><LanguageChart languages={languages} coverage={coverage} /><ProfileSignals analytics={analytics} /></div>
     <RepositoryHighlights repositories={repositories} /><RepoTable repositories={repositories} coverage={coverage} /></>}
   </div>;
@@ -163,19 +174,9 @@ function ProfileSignals({ analytics }: { analytics: GitHubAnalytics }) {
   return <section><SectionHeading title="Profile Signals" description="Deterministic observations from public data." /><dl className="mt-6 divide-y divide-border border-y border-border">{signals.map(([term, detail]) => <div key={term} className="py-4"><dt className="text-xs uppercase tracking-wider text-muted">{term}</dt><dd className="mt-1.5 text-sm leading-6">{detail}</dd></div>)}</dl></section>;
 }
 
-function RepositoryHighlights({ repositories }: { repositories: RepositoryDisplay[] }) {
-  if (!repositories.length) return null;
-  const starred = [...repositories].sort((a,b) => b.stars-a.stars)[0];
-  const pickDifferent = (sorted: RepositoryDisplay[], used: Set<number>) => sorted.find(repo => !used.has(repo.id)) || sorted[0];
-  const used = new Set([starred.id]);
-  const forked = pickDifferent([...repositories].sort((a,b) => b.forks-a.forks), used); used.add(forked.id);
-  const recent = pickDifferent([...repositories].sort((a,b) => new Date(b.updatedAtIso).getTime()-new Date(a.updatedAtIso).getTime()), used);
-  return <section><SectionHeading title="Repository Highlights" description="Notable projects based on stars, forks, and recent activity." /><div className="mt-6 grid border-y border-border md:grid-cols-3">{[["Most starred", starred, `${formatCompactNumber(starred.stars)} stars`], ["Most forked", forked, `${formatCompactNumber(forked.forks)} forks`], ["Recently updated", recent, recent.updatedAt]].map(([label, repo, stat], i) => { const item = repo as RepositoryDisplay; return <a key={label as string} href={item.url} target="_blank" rel="noreferrer" className={`highlight-row ${i ? "md:border-l md:border-border" : ""}`}><span className="text-xs text-muted">{label as string}</span><strong className="mt-5 flex items-center gap-2 truncate font-mono text-sm font-medium">{item.name}<ExternalLinkIcon /></strong><span className="mt-2 text-xs text-muted">{stat as string}</span></a>; })}</div></section>;
-}
-
 function SectionHeading({ title, description }: { title: string; description: string }) { return <div><h2 className="text-xl font-semibold tracking-tight">{title}</h2><p className="mt-1.5 text-sm text-muted">{description}</p></div>; }
 function DashboardSkeleton() { return <div aria-label="Analyzing profile" aria-busy="true" className="space-y-10"><span className="sr-only">Analyzing profile</span><div className="skeleton h-36"/><div className="grid grid-cols-2 gap-px border-y border-border py-6 md:grid-cols-3">{[1,2,3].map(i=><div key={i} className="px-4"><div className="skeleton h-8 w-20"/><div className="skeleton mt-3 h-3 w-24"/></div>)}</div><div className="skeleton h-72"/><div className="grid gap-8 md:grid-cols-2"><div className="skeleton h-72"/><div className="skeleton h-72"/></div><div className="skeleton h-80"/></div>; }
 function ErrorState({ error, username, retry, focusSearch }: { error: ApiError; username: string; retry: () => void; focusSearch: () => void }) {
-  const content = error.type === "not_found" ? ["User not found", `We couldn't find a public GitHub profile for @${username}.`] : error.type === "rate_limit" ? ["GitHub rate limit reached", "GitHub's API limit has been reached. Please try again shortly."] : error.type === "network_error" ? ["Connection interrupted", "We couldn't reach GitHub. Check your connection and try again."] : ["Something went wrong", "The profile couldn't be analyzed right now. Please try again."];
+  const content = error.type === "not_found" ? ["User not found", `We couldn't find a public GitHub profile for @${username}.`] : error.type === "rate_limit" ? ["GitHub rate limit reached", "GitHub's API limit has been reached. Please try again shortly."] : error.type === "network_error" ? ["Connection interrupted", "The analysis didn't complete. Check your connection and try again."] : ["Something went wrong", "The profile couldn't be analyzed right now. Please try again."];
   return <section role="alert" aria-live="polite" className="mx-auto max-w-xl border-y border-border py-16 text-center"><p className="eyebrow">Analysis unavailable</p><h1 className="mt-4 text-3xl font-semibold tracking-tight">{content[0]}</h1><p className="mt-3 text-sm leading-6 text-muted">{content[1]}</p><div className="mt-7 flex justify-center gap-3"><button className="secondary-button" onClick={focusSearch}>Try another username</button>{error.type !== "not_found" && <button className="primary-button" onClick={retry}>Retry</button>}</div></section>;
 }
