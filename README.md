@@ -223,11 +223,12 @@ The activity score (0-100) is a composite metric:
 
 ## 🔐 Security Considerations
 
-- Input sanitization for username queries
-- HTTPS-only external requests
-- No sensitive data stored client-side
-- Rate limit protection
-- XSS prevention via React's automatic escaping
+- Usernames are validated on the server before any GitHub request
+- The GitHub token is read only on the server
+- Profile website links are limited to HTTP(S) URLs without embedded credentials
+- Responses set `nosniff`, a referrer policy and a permissions policy, and refuse framing
+- A Content Security Policy runs in report-only mode: violations appear in the browser console and nothing is blocked
+- Upstream work is bounded per server instance; individual visitors are not rate limited by the app
 
 ## 🚧 Potential Enhancements
 
