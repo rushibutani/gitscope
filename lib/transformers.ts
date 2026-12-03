@@ -11,7 +11,6 @@ import type {
 import { getLanguageColor } from "./github-api.ts";
 import { formatDate, calculateAccountAge } from "./utils/formatting.ts";
 import {
-  REPO_LIMITS,
   STALENESS_DAYS,
   ACTIVITY_LEVEL_THRESHOLDS,
   ACTIVITY_SCORE_WEIGHTS,
@@ -90,8 +89,8 @@ export function aggregateLanguageStats(
       bytes,
       color: getLanguageColor(language),
     }))
-    .sort((a, b) => b.percentage - a.percentage)
-    .slice(0, REPO_LIMITS.DISPLAY_TOP_LANGUAGES);
+    // Every language is kept, so shares add up and breadth is not capped.
+    .sort((a, b) => b.percentage - a.percentage);
 
   return stats;
 }
@@ -159,14 +158,16 @@ export function calculateActivityMetrics(
     });
   });
 
+  // On a tie, the most recent month wins.
   const mostActiveMonth = Array.from(monthlyContributions.entries()).sort(
-    (a, b) => b[1] - a[1]
+    (a, b) => b[1] - a[1] || b[0].localeCompare(a[0])
   )[0];
 
   const mostActiveMonthName = mostActiveMonth?.[1]
     ? new Date(mostActiveMonth[0]).toLocaleDateString("en-US", {
         year: "numeric",
         month: "long",
+        timeZone: "UTC",
       })
     : "No activity";
 
@@ -220,7 +221,8 @@ export function transformGitHubData(
   user: GitHubUser,
   repositories: GitHubRepository[],
   languagesData: Map<string, Record<string, number>>,
-  contributions: ContributionCalendar
+  contributions: ContributionCalendar,
+  languageReposAttempted = languagesData.size
 ): GitHubAnalytics {
   return {
     profile: transformProfile(user),
@@ -232,6 +234,7 @@ export function transformGitHubData(
       publicRepos: user.public_repos,
       fetchedRepos: repositories.length,
       languageRepos: languagesData.size,
+      languageReposAttempted,
     },
   };
 }

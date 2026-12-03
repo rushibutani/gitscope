@@ -1,4 +1,5 @@
 import type { GitHubAnalytics } from "../../types/github";
+import { activityWording } from "../../lib/utils/activity-wording";
 import { totalsNote } from "../../lib/utils/coverage";
 import { formatCompactNumber } from "../../lib/utils/formatting";
 
@@ -13,7 +14,7 @@ export default function MetricStrip({
     ["Stars on analyzed repos", activity.totalStars],
     ["Forks of analyzed repos", totalForks],
     [
-      contributions.source === "github" ? "Contributions" : "Updated repos",
+      activityWording(contributions.source).metricLabel,
       contributions.totalContributions,
     ],
   ];

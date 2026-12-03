@@ -8,6 +8,7 @@ import type {
 } from "../../types/github";
 import { getLevelColor } from "../../lib/utils/color-helpers";
 import { formatCompactNumber } from "../../lib/utils/formatting";
+import { activityWording } from "../../lib/utils/activity-wording";
 
 interface ContributionChartProps {
   contributions: ContributionCalendar;
@@ -32,8 +33,6 @@ const longDate = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-const countLabel = (count: number) => `${count} contribution${count === 1 ? "" : "s"}`;
-
 /** One day in calendar order, with its place in the grid. */
 interface CalendarCell {
   day: ContributionDay;
@@ -56,6 +55,7 @@ export default function ContributionChart({
   activity,
 }: ContributionChartProps) {
   const isRealCalendar = contributions.source === "github";
+  const wording = useMemo(() => activityWording(contributions.source), [contributions.source]);
 
   const { cells, rows } = useMemo(() => {
     const cells: CalendarCell[] = [];
@@ -70,14 +70,14 @@ export default function ContributionChart({
           index: cells.length,
           row: date.getDay(),
           column,
-          label: `${countLabel(day.count)} on ${longDate.format(date)}`,
+          label: `${wording.count(day.count)} on ${longDate.format(date)}`,
         };
         cells.push(cell);
         rows[cell.row][column] = cell;
       }
     });
     return { cells, rows };
-  }, [contributions.weeks]);
+  }, [contributions.weeks, wording]);
 
   // The focusable day starts on the most recent one: what most people look for first.
   const [focusIndex, setFocusIndex] = useState(() => Math.max(0, cells.length - 1));
@@ -140,12 +140,10 @@ export default function ContributionChart({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="activity-heading" className="text-xl font-semibold tracking-tight">
-            {isRealCalendar ? "Contribution Activity" : "Public Repository Activity"}
+            {wording.title}
           </h2>
           <p className="mt-1.5 text-sm text-muted">
-            {isRealCalendar
-              ? "Daily public contributions reported by GitHub."
-              : "Repository update signals across the last 12 months."}
+            {wording.description}
           </p>
         </div>
         <span className="font-mono text-xs text-muted">Last 12 months</span>
@@ -155,8 +153,8 @@ export default function ContributionChart({
         <div className="min-w-0">
           {!isRealCalendar && (
             <p className="mb-4 text-xs leading-5 text-warning">
-              GitHub&apos;s contribution calendar is temporarily unavailable.
-              Cells currently represent latest public repository pushes.
+              GitHub&apos;s contribution calendar is temporarily unavailable, so
+              this chart shows repository pushes instead.
             </p>
           )}
 
@@ -238,7 +236,7 @@ export default function ContributionChart({
             </div>
           </div>
 
-          <div className="mt-2 flex items-center justify-end gap-2 text-[10px] text-muted" aria-label="Contribution intensity from less to more">
+          <div className="mt-2 flex items-center justify-end gap-2 text-[10px] text-muted" aria-label={wording.legendLabel}>
             <span>Less</span>
             {([0, 1, 2, 3, 4] as const).map((level) => (
               <span key={level} className="h-3 w-3 rounded-[2px]" style={{ backgroundColor: getLevelColor(level) }} />
@@ -253,7 +251,7 @@ export default function ContributionChart({
           <p className="mt-3 min-h-6 text-sm">
             {shown ? (
               <>
-                <strong className="font-semibold">{countLabel(shown.day.count)}</strong>
+                <strong className="font-semibold">{wording.count(shown.day.count)}</strong>
                 <span className="text-muted"> · {longDate.format(dateFromIso(shown.day.date))}</span>
               </>
             ) : (
@@ -269,9 +267,13 @@ export default function ContributionChart({
 
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           {[
-            [isRealCalendar ? "Total contributions" : "Updated repositories", formatCompactNumber(contributions.totalContributions)],
+            [wording.totalLabel, formatCompactNumber(contributions.totalContributions)],
             ["Active repositories", activity.activeReposCount],
-            ["Monthly average", activity.averageContributionsPerMonth],
+            [
+              wording.averageLabel,
+              // Some activity must not read as none after rounding.
+              activity.averageContributionsPerMonth || (contributions.totalContributions ? "<1" : 0),
+            ],
             ["Most active month", activity.mostActiveMonth],
           ].map(([term, detail]) => (
             <div key={term}>

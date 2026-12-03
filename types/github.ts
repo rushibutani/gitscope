@@ -109,6 +109,8 @@ export interface AnalysisCoverage {
   fetchedRepos: number;
   /** Original repositories whose languages were read: the most recently updated, up to 10. */
   languageRepos: number;
+  /** How many were tried; more than `languageRepos` means some reads failed. */
+  languageReposAttempted: number;
 }
 
 export interface GitHubAnalytics {

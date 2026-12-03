@@ -109,7 +109,8 @@ async function analyze(username: string): Promise<Analysis> {
       user,
       repositories,
       languages,
-      contributions ?? (await generateContributionCalendar(repositories))
+      contributions ?? (await generateContributionCalendar(repositories)),
+      sample.length
     ),
     complete: contributions !== null && languages.size === sample.length,
   };
