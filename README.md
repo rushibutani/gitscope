@@ -125,6 +125,14 @@ pnpm dev
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser
 
+### Testing
+
+```bash
+npm test
+```
+
+Tests use Node's built-in runner and need Node.js 22.18 or newer.
+
 ### Building for Production
 
 ```bash

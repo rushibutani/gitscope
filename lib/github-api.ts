@@ -2,13 +2,13 @@ import {
   GitHubUser,
   GitHubRepository,
   ContributionCalendar,
-  ContributionDay,
   ContributionWeek,
   ApiError,
 } from "../types/github";
 import { env } from "../env";
 import { retryWithBackoff } from "./utils/retry";
 import { logger } from "./utils/logger";
+import { parseContributionCalendar } from "./utils/calendar-parser";
 
 const GITHUB_API_BASE = "https://api.github.com";
 let configuredTokenIsUsable = true;
@@ -216,61 +216,7 @@ export async function fetchPublicContributionCalendar(
     );
   }
 
-  const html = await response.text();
-  const tooltipCounts = new Map<string, number>();
-  const tooltipPattern =
-    /<tool-tip[^>]*for="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g;
-
-  for (const match of html.matchAll(tooltipPattern)) {
-    const countMatch = match[2].match(/([\d,]+) contribution/);
-    tooltipCounts.set(
-      match[1],
-      countMatch ? Number(countMatch[1].replace(/,/g, "")) : 0
-    );
-  }
-
-  const days: ContributionDay[] = [];
-  const cellPattern = /<td[^>]*data-date="([^"]+)"[^>]*id="([^"]+)"[^>]*data-level="([0-4])"[^>]*>/g;
-
-  for (const match of html.matchAll(cellPattern)) {
-    days.push({
-      date: match[1],
-      count: tooltipCounts.get(match[2]) ?? 0,
-      level: Number(match[3]) as ContributionDay["level"],
-    });
-  }
-
-  if (days.length < 300) {
-    throw new GitHubApiError(
-      "GitHub contribution data could not be read",
-      502,
-      "server_error"
-    );
-  }
-
-  days.sort((a, b) => a.date.localeCompare(b.date));
-  const weekMap = new Map<string, ContributionDay[]>();
-
-  for (const day of days) {
-    const date = new Date(`${day.date}T00:00:00`);
-    date.setDate(date.getDate() - date.getDay());
-    const weekKey = [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, "0"),
-      String(date.getDate()).padStart(2, "0"),
-    ].join("-");
-    const week = weekMap.get(weekKey) ?? [];
-    week.push(day);
-    weekMap.set(weekKey, week);
-  }
-
-  return {
-    totalContributions: days.reduce((sum, day) => sum + day.count, 0),
-    weeks: Array.from(weekMap.values()).map((contributionDays) => ({
-      contributionDays,
-    })),
-    source: "github",
-  };
+  return parseContributionCalendar(await response.text());
 }
 
 /**
