@@ -6,6 +6,7 @@ import type {
   RepositoryDisplay,
 } from "../../../types/github";
 import { SearchIcon } from "../../ui";
+import Select from "../../ui/Select";
 import {
   nextSort,
   SORT_COLUMNS,
@@ -66,10 +67,7 @@ export default function RepoTable({
     <section aria-labelledby="repository-heading">
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2
-            id="repository-heading"
-            className="text-xl font-semibold tracking-tight"
-          >
+          <h2 id="repository-heading" className="section-title">
             Repository Explorer
           </h2>
           <p className="mt-1.5 text-sm text-muted">{scopeNote(coverage)}</p>
@@ -90,8 +88,8 @@ export default function RepoTable({
           </label>
           <label className="md:hidden">
             <span className="sr-only">Sort repositories</span>
-            <select
-              className="control-input min-w-48"
+            <Select
+              className="min-w-48"
               value={`${sort.key}:${sort.direction}`}
               onChange={(event) => {
                 const option = SORT_OPTIONS.find(
@@ -111,7 +109,7 @@ export default function RepoTable({
                   {label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
       </div>
@@ -120,7 +118,7 @@ export default function RepoTable({
         Showing {visible.length} of {filtered.length} matching repositories
       </p>
 
-      <div className="mt-3 border-y border-border">
+      <div className="panel mt-3 overflow-hidden">
         {/*
           Small screens lay each row out as a block. Changing the display of
           table elements can drop their semantics, so the roles are explicit.
@@ -131,7 +129,7 @@ export default function RepoTable({
           className="block w-full text-left md:table md:table-fixed md:border-collapse"
         >
           <thead role="rowgroup" className="hidden md:table-header-group">
-            <tr role="row" className="border-b border-border">
+            <tr role="row" className="border-b border-border bg-row-hover">
               {SORT_COLUMNS.map(({ key, label }, index) => {
                 const active = sort.key === key;
                 const ascending = sort.direction === "asc";
@@ -147,7 +145,7 @@ export default function RepoTable({
                           : "descending"
                         : undefined
                     }
-                    className={`px-2 py-2 text-xs font-normal uppercase tracking-wider text-muted first:pl-4 last:pr-4 ${COLUMN_WIDTHS[key]}`}
+                    className={`px-2 py-2.5 text-xs font-normal uppercase tracking-wider text-muted first:pl-5 last:pr-5 ${COLUMN_WIDTHS[key]}`}
                   >
                     <button
                       type="button"

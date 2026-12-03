@@ -14,28 +14,25 @@ export default function RepositoryHighlights({
 
   return (
     <section aria-labelledby="highlights-heading">
-      <h2
-        id="highlights-heading"
-        className="text-xl font-semibold tracking-tight"
-      >
+      <h2 id="highlights-heading" className="section-title">
         Repository Highlights
       </h2>
       <p className="mt-1.5 text-sm text-muted">
         Leaders by stars, forks, and recent updates among the analyzed
         repositories.
       </p>
-      <div
-        className={`mt-6 grid border-y border-border ${COLUMNS[highlights.length]}`}
-      >
-        {highlights.map(({ label, repo, stat }, index) => (
+      <div className={`mt-5 grid gap-4 ${COLUMNS[highlights.length]}`}>
+        {highlights.map(({ label, repo, stat }) => (
           <a
             key={label}
             href={repo.url}
             target="_blank"
             rel="noreferrer"
-            className={`highlight-row ${index ? "md:border-l md:border-border" : ""}`}
+            className="highlight-card"
           >
-            <span className="text-xs text-muted">{label}</span>
+            <span className="text-xs uppercase tracking-wider text-muted">
+              {label}
+            </span>
             <strong className="mt-5 flex min-w-0 items-center gap-2 font-mono text-sm font-medium">
               <span className="truncate" title={repo.name}>
                 {repo.name}

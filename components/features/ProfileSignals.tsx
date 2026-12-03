@@ -45,16 +45,16 @@ export default function ProfileSignals({
   ];
 
   return (
-    <section aria-labelledby="signals-heading">
-      <h2 id="signals-heading" className="text-xl font-semibold tracking-tight">
+    <section aria-labelledby="signals-heading" className="panel panel-body">
+      <h2 id="signals-heading" className="section-title">
         Profile Signals
       </h2>
       <p className="mt-1.5 text-sm text-muted">
         Deterministic observations from public data.
       </p>
-      <dl className="mt-6 divide-y divide-border border-y border-border">
+      <dl className="mt-5 divide-y divide-border border-t border-border">
         {signals.map(([term, detail]) => (
-          <div key={term} className="py-4">
+          <div key={term} className="py-4 last:pb-0">
             <dt className="text-xs uppercase tracking-wider text-muted">
               {term}
             </dt>

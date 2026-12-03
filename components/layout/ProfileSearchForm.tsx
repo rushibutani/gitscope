@@ -56,11 +56,11 @@ export default function ProfileSearchForm({
           autoComplete="on"
           spellCheck={false}
           placeholder="e.g. torvalds"
-          className={`search-input ${compact ? "pl-9" : "pl-[106px]"}`}
+          className={`search-input ${compact ? "pl-9" : "h-12 pl-[118px] shadow-[var(--shadow)]"}`}
         />
       </div>
       <button
-        className="primary-button min-w-[142px]"
+        className={`primary-button min-w-[142px] ${compact ? "" : "min-h-12"}`}
         disabled={loading}
         type="submit"
       >

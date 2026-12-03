@@ -31,7 +31,7 @@ export default function MetricStrip({
           </div>
         ))}
       </div>
-      <p className="mt-3 text-xs leading-5 text-muted">
+      <p className="mt-3 px-1 text-xs leading-5 text-muted">
         {totalsNote(coverage, repositories.length)}
       </p>
     </section>

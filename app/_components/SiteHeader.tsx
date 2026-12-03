@@ -3,6 +3,7 @@ import GitScopeBrand from "../../components/brand/GitScopeBrand";
 import ProfileSearchForm, {
   type ProfileSearchFormProps,
 } from "../../components/layout/ProfileSearchForm";
+import ThemeToggle from "../../components/layout/ThemeToggle";
 import { ExternalLinkIcon, GitHubIcon } from "../../components/ui";
 
 export default function SiteHeader({
@@ -27,10 +28,8 @@ export default function SiteHeader({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b bg-background transition-[border-color,box-shadow] duration-300 ${
-        scrolled
-          ? "border-[#303844] shadow-[0_8px_24px_rgba(0,0,0,.32)]"
-          : "border-[#272e37]"
+      className={`sticky top-0 z-40 border-b bg-[var(--header-bg)] backdrop-blur-xl transition-[border-color,box-shadow] duration-300 ${
+        scrolled ? "border-border shadow-[var(--shadow)]" : "border-transparent"
       }`}
     >
       <div
@@ -41,7 +40,7 @@ export default function SiteHeader({
         <button
           type="button"
           onClick={onHome}
-          className="focus-ring shrink-0 rounded-lg text-left"
+          className="focus-ring shrink-0 rounded-xl text-left"
         >
           <GitScopeBrand />
         </button>
@@ -58,7 +57,7 @@ export default function SiteHeader({
             href="https://github.com/rushibutani/gitscope"
             target="_blank"
             rel="noreferrer"
-            className="header-repo-link focus-ring w-11 shrink-0 justify-center px-0 sm:w-auto sm:justify-start sm:px-3"
+            className="header-button header-repo-link w-11 sm:w-auto sm:px-3.5"
             aria-label="View the GitScope repository on GitHub"
           >
             <GitHubIcon size={17} className="shrink-0" />
@@ -66,6 +65,10 @@ export default function SiteHeader({
             <ExternalLinkIcon className="hidden shrink-0 sm:block" />
           </a>
         </div>
+        {/* While searching on a phone, this stays beside the brand. */}
+        <ThemeToggle
+          className={showSearch ? "order-1 ml-auto md:order-none md:ml-0" : ""}
+        />
       </div>
     </header>
   );

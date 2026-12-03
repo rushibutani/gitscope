@@ -2,34 +2,24 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="text-center space-y-6 max-w-md">
-        <div className="space-y-2">
-          <h1 className="text-7xl font-bold text-foreground">404</h1>
-          <h2 className="text-2xl font-semibold text-foreground">
-            Page Not Found
-          </h2>
-        </div>
-
-        <p className="text-muted text-base">
+    <main className="page-glow flex min-h-screen items-center justify-center px-4">
+      <div className="panel w-full max-w-md px-6 py-12 text-center">
+        <p className="eyebrow">Error 404</p>
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight">
+          Page Not Found
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-muted">
           The page you&apos;re looking for doesn&apos;t exist or has been moved.
         </p>
-
-        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-          <Link
-            href="/"
-            className="px-6 py-2.5 bg-primary text-background rounded-xl font-medium hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
+        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link href="/" className="primary-button">
             Go Home
           </Link>
-          <Link
-            href="/?user=torvalds"
-            className="px-6 py-2.5 bg-card border border-border text-foreground rounded-xl font-medium hover:bg-accent transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
+          <Link href="/?user=torvalds" className="secondary-button">
             View Example
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

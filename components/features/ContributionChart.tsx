@@ -24,6 +24,8 @@ interface ContributionChartProps {
 
 // Grid pitch: a 12px cell and 3px of spacing. The month labels are placed with it.
 const CELL_PITCH = 15;
+// The weekday column stays put while the weeks scroll under it.
+const LABEL_WIDTH = 40;
 const WEEKDAYS = [
   "Sunday",
   "Monday",
@@ -150,8 +152,10 @@ export default function ContributionChart({
     if (!scroller || !element) return;
     const box = scroller.getBoundingClientRect();
     const cell = element.getBoundingClientRect();
-    if (cell.left < box.left) scroller.scrollLeft -= box.left - cell.left + 8;
-    else if (cell.right > box.right) {
+    const visibleLeft = box.left + LABEL_WIDTH;
+    if (cell.left < visibleLeft) {
+      scroller.scrollLeft -= visibleLeft - cell.left + 8;
+    } else if (cell.right > box.right) {
       scroller.scrollLeft += cell.right - box.right + 8;
     }
   };
@@ -193,21 +197,20 @@ export default function ContributionChart({
   };
 
   return (
-    <section aria-labelledby="activity-heading">
+    <section aria-labelledby="activity-heading" className="panel panel-body">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2
-            id="activity-heading"
-            className="text-xl font-semibold tracking-tight"
-          >
+          <h2 id="activity-heading" className="section-title">
             {wording.title}
           </h2>
           <p className="mt-1.5 text-sm text-muted">{wording.description}</p>
         </div>
-        <span className="font-mono text-xs text-muted">Last 12 months</span>
+        <span className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted">
+          Last 12 months
+        </span>
       </div>
 
-      <div className="mt-7 grid gap-8 border-y border-border py-7 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="mt-6 grid gap-7 border-t border-border pt-6 xl:grid-cols-[minmax(0,1fr)_220px]">
         <div className="min-w-0">
           {!isRealCalendar && (
             <p className="mb-4 text-xs leading-5 text-warning">
@@ -217,7 +220,12 @@ export default function ContributionChart({
           )}
 
           {/* Scrolls sideways on a phone; focus moving into a hidden week scrolls it into view. */}
-          <div ref={scrollerRef} className="overflow-x-auto pb-3">
+          <div
+            ref={scrollerRef}
+            className="overflow-x-auto pb-3"
+            // Keeps a focused day from scrolling in behind the weekday column.
+            style={{ scrollPaddingLeft: LABEL_WIDTH }}
+          >
             <div className="w-max min-w-full">
               <div
                 className="relative mb-2 ml-10 h-4 text-[10px] text-muted"
@@ -250,7 +258,7 @@ export default function ContributionChart({
                       {/* Every row is named for its weekday; Mon, Wed and Fri are also shown. */}
                       <th
                         scope="row"
-                        className="w-[37px] p-0 text-left align-middle text-[10px] font-normal leading-3 text-muted"
+                        className="sticky left-0 z-10 w-[37px] bg-card p-0 text-left align-middle text-[10px] font-normal leading-3 text-muted"
                       >
                         <span aria-hidden="true">
                           {VISIBLE_WEEKDAYS.has(rowIndex)
@@ -308,7 +316,7 @@ export default function ContributionChart({
             {([0, 1, 2, 3, 4] as const).map((level) => (
               <span
                 key={level}
-                className="h-3 w-3 rounded-[2px]"
+                className="h-3 w-3 rounded-[3px]"
                 style={{ backgroundColor: getLevelColor(level) }}
               />
             ))}
@@ -351,7 +359,7 @@ export default function ContributionChart({
           </p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 sm:grid-cols-4 xl:grid-cols-1 xl:border-l xl:border-t-0 xl:pl-7 xl:pt-0">
           {[
             [
               wording.totalLabel,

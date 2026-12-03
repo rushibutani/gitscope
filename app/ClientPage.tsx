@@ -162,7 +162,7 @@ export default function ClientPage({ initial }: { initial?: Initial }) {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="page-glow min-h-screen bg-background text-foreground">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

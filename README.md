@@ -15,6 +15,7 @@ GitScope helps you understand a public GitHub profile and find a repository wort
 - **Highlights and signals**: leaders by stars, forks and recent updates, plus plain observations from the same data
 - **Repository explorer**: a searchable table of original repositories, sortable by every column, shown 20 at a time
 - **Shareable links**: `/?user=<login>` is rendered on the server, and Back and Forward restore profiles
+- **Light and dark themes**: follows the system setting until you pick one with the header toggle
 - **States**: loading skeletons, retryable errors, rate limit wait times and explanations when there is nothing to show
 
 ## 🏗️ Architecture
@@ -133,7 +134,7 @@ npm run start
 
 ## 🎨 Design
 
-A dark theme with a green accent (`#3ddc84`), Inter for text and JetBrains Mono for figures. Shared colors live in `app/globals.css`. Reduced motion preferences are respected.
+Light and dark themes with a green accent, Inter for text and JetBrains Mono for figures. Both sets of color tokens live in `app/globals.css`, and `tests/theme.test.ts` checks their contrast. A small script in the page head applies the theme before the first paint. Reduced motion preferences are respected.
 
 ## 🔧 Key Technical Decisions
 
