@@ -163,12 +163,12 @@ export function calculateActivityMetrics(
     (a, b) => b[1] - a[1]
   )[0];
 
-  const mostActiveMonthName = mostActiveMonth
+  const mostActiveMonthName = mostActiveMonth?.[1]
     ? new Date(mostActiveMonth[0]).toLocaleDateString("en-US", {
         year: "numeric",
         month: "long",
       })
-    : "N/A";
+    : "No activity";
 
   // Calculate average contributions per month
   const averageContributionsPerMonth = contributions.totalContributions / 12;
