@@ -8,10 +8,11 @@ import LanguageChart from "../components/features/LanguageChart";
 import RepoTable from "../components/features/repositories/RepoTable";
 import MetricStrip from "../components/features/MetricStrip";
 import RepositoryHighlights from "../components/features/RepositoryHighlights";
+import ProfileSearchForm, { type ProfileSearchFormProps } from "../components/layout/ProfileSearchForm";
 import Footer from "./_components/Footer";
 import { fetchGitHubAnalytics } from "./actions/github";
 import type { ApiError, GitHubAnalytics } from "../types/github";
-import { ActivityIcon, ExternalLinkIcon, GitHubIcon, LayersIcon, RepositoryIcon, SearchIcon, SpinnerIcon } from "../components/ui";
+import { ActivityIcon, ExternalLinkIcon, GitHubIcon, LayersIcon, RepositoryIcon } from "../components/ui";
 import { noOriginalsMessage } from "../lib/utils/coverage";
 import GitScopeBrand from "../components/brand/GitScopeBrand";
 
@@ -52,6 +53,7 @@ export default function ClientPage() {
 
   useEffect(() => {
     const urlUser = normalizeUsername(searchParams.get("user") || "");
+    setValidation("");
     if (!urlUser) {
       requestIdRef.current++;
       setUsername(""); setSearchValue(""); setAnalytics(null); setError(null); setPageState("empty");
@@ -80,7 +82,7 @@ export default function ClientPage() {
   }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !["INPUT", "TEXTAREA"].includes((event.target as HTMLElement).tagName)) { event.preventDefault(); inputRef.current?.focus(); }
+      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !["INPUT", "TEXTAREA", "SELECT"].includes((event.target as HTMLElement).tagName)) { event.preventDefault(); inputRef.current?.focus(); }
     };
     window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
@@ -99,24 +101,33 @@ export default function ClientPage() {
   }
   const loading = pageState === "loading";
   const showHeaderSearch = pageState !== "empty" || heroPassed;
+  // One search surface is active at a time: it takes the focus shortcut and errors.
+  const searchProps = (active: boolean): ProfileSearchFormProps => ({
+    value: searchValue,
+    setValue: (value) => { setSearchValue(value); setValidation(""); },
+    submit,
+    loading,
+    validation: active ? validation : "",
+    inputRef: active ? inputRef : undefined,
+  });
 
   return <div className="min-h-screen bg-background text-foreground">
     <a href="#main-content" className="skip-link">Skip to content</a>
     <header className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${scrolled ? "border-[#303844] bg-background shadow-[0_8px_24px_rgba(0,0,0,.32)]" : "border-[#272e37] bg-background/95 backdrop-blur-md"}`}>
       <div className={`mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8 ${showHeaderSearch ? "flex-wrap md:flex-nowrap" : "flex-nowrap"}`}>
-        <button onClick={() => router.push("/")} className="focus-ring shrink-0 rounded-lg text-left">
+        <button onClick={() => { setValidation(""); router.push("/"); }} className="focus-ring shrink-0 rounded-lg text-left">
           <GitScopeBrand />
         </button>
         <div className={`header-actions ${showHeaderSearch ? "header-actions-searching" : ""}`}>
-          <div className={`header-search ${showHeaderSearch ? "header-search-visible" : ""}`}>
-            <SearchForm inputRef={pageState === "empty" ? undefined : inputRef} value={searchValue} setValue={setSearchValue} submit={submit} loading={loading} validation={validation} compact />
+          <div className={`header-search ${showHeaderSearch ? "header-search-visible" : ""}`} inert={!showHeaderSearch}>
+            <ProfileSearchForm {...searchProps(showHeaderSearch)} compact />
           </div>
           <a href="https://github.com/rushibutani/gitscope" target="_blank" rel="noreferrer" className="header-repo-link focus-ring w-11 shrink-0 justify-center px-0 sm:w-auto sm:justify-start sm:px-3" aria-label="View the GitScope repository on GitHub"><GitHubIcon size={17} className="shrink-0" /><span className="hidden sm:inline">GitHub</span><ExternalLinkIcon className="hidden shrink-0 sm:block" /></a>
         </div>
       </div>
     </header>
     <main id="main-content" aria-busy={loading} className="mx-auto min-h-[calc(100vh-9rem)] w-full max-w-7xl px-4 py-9 sm:px-6 md:py-12 lg:px-8">
-      {pageState === "empty" && <LandingSearch value={searchValue} setValue={setSearchValue} submit={submit} loading={loading} validation={validation} inputRef={inputRef} heroRef={heroRef} />}
+      {pageState === "empty" && <LandingSearch {...searchProps(!showHeaderSearch)} inactive={showHeaderSearch} heroRef={heroRef} />}
       {pageState === "loading" && <DashboardSkeleton />}
       {pageState === "error" && error && <ErrorState error={error} username={username} retry={() => void loadProfile(username)} focusSearch={() => inputRef.current?.focus()} />}
       {pageState === "success" && analytics && <Dashboard analytics={analytics} />}
@@ -125,26 +136,12 @@ export default function ClientPage() {
   </div>;
 }
 
-type SearchProps = { value: string; setValue: (value: string) => void; submit: (value?: string) => void; loading: boolean; validation: string; inputRef?: React.RefObject<HTMLInputElement | null>; compact?: boolean };
-
-function SearchForm({ value, setValue, submit, loading, validation, inputRef, compact }: SearchProps) {
-  return <form role="search" onSubmit={(e) => { e.preventDefault(); submit(); }} className={`search-form ${compact ? "md:max-w-[520px]" : "max-w-2xl"}`}>
-    <div className="relative min-w-0 flex-1">
-      {!compact && <span className="absolute left-3.5 top-1/2 -translate-y-1/2 border-r border-border pr-3 font-mono text-xs text-muted">github.com/</span>}
-      {compact && <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />}
-      <input ref={inputRef} name="github-username" value={value} onChange={(e) => setValue(e.target.value)} disabled={loading} aria-invalid={!!validation} aria-describedby={validation ? "search-error" : undefined} aria-label="GitHub username" autoCapitalize="none" autoComplete="on" spellCheck={false} placeholder="e.g. torvalds" className={`search-input ${compact ? "pl-9" : "pl-[106px]"}`} />
-    </div>
-    <button className="primary-button min-w-[142px]" disabled={loading} type="submit">{loading ? <><SpinnerIcon /> Analyzing…</> : "Analyze profile"}</button>
-    {validation && <p id="search-error" role="alert" className="basis-full text-left text-xs text-danger">{validation}</p>}
-  </form>;
-}
-
-function LandingSearch({ heroRef, ...props }: SearchProps & { heroRef: React.RefObject<HTMLElement | null> }) {
+function LandingSearch({ heroRef, inactive, ...props }: ProfileSearchFormProps & { heroRef: React.RefObject<HTMLElement | null>; inactive: boolean }) {
   return <section ref={heroRef} className="mx-auto flex max-w-5xl flex-col items-center pt-5 text-center md:pt-[clamp(2rem,6vh,3.5rem)]">
     <p className="eyebrow">GitHub developer insights</p>
     <h1 className="mt-5 max-w-3xl text-balance text-4xl font-semibold tracking-[-.04em] sm:text-5xl">Understand any GitHub profile at a glance.</h1>
     <p className="mt-5 max-w-2xl text-balance text-base leading-7 text-muted">Explore repositories, languages, activity patterns, and public development signals from GitHub data.</p>
-    <div className="mt-8 w-full"><SearchForm {...props} /></div>
+    <div className="mt-8 w-full" inert={inactive}><ProfileSearchForm {...props} /></div>
     <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-muted"><span>Try an example</span>{["torvalds", "sindresorhus", "gaearon"].map((name) => <button key={name} onClick={() => props.submit(name)} className="focus-ring rounded font-mono text-foreground transition-colors hover:text-primary">{name}</button>)}</div>
     <div className="mt-16 w-full border-y border-border text-left"><div className="grid md:grid-cols-3">{[["01", "Activity", "Public repository update patterns across the last year.", ActivityIcon], ["02", "Stack", "Languages represented across original public repositories.", LayersIcon], ["03", "Repositories", "Projects ranked by stars, forks, and recency.", RepositoryIcon]].map(([number, title, copy, Icon], index) => <div key={title as string} className={`preview-item ${index ? "md:border-l md:border-border" : ""}`}><div className="flex items-center gap-3 text-primary"><Icon size={20} /><span className="font-mono text-xs">{number as string}</span></div><h2 className="mt-7 text-base font-medium">{title as string}</h2><p className="mt-2 text-sm leading-6 text-muted">{copy as string}</p></div>)}</div></div>
   </section>;
