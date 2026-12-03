@@ -12,6 +12,7 @@ const INITIAL_LANGUAGE_COUNT = 5;
  * counts the ones that arrived.
  */
 function sampleNote({ languageRepos }: AnalysisCoverage) {
+  if (!languageRepos) return "Languages by code size. None were read for this analysis.";
   const sample = languageRepos === 1
     ? "the most recently updated original repository"
     : `${languageRepos} of the most recently updated original repositories`;

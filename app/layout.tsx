@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { SITE_URL } from "../lib/constants/thresholds";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -15,7 +16,7 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://gitscope-insights.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   icons: {
     icon: "/icon.svg",
   },

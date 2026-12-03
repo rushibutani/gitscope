@@ -172,11 +172,15 @@ That page isn't a formal API. If it can't be fetched or parsed, the chart falls 
 
 Language share and the repository figures are calculated from up to 100 most recently updated repositories, with languages fetched for the ten most recently updated original (non-fork) repositories.
 
-### 5. Rate Limiting Strategy
+### 5. Bounded Upstream Work
 
-- Cache API responses for 1 hour
-- Display friendly error messages when rate limited
-- Option to add GitHub token for 5000 req/hour (vs 60 unauthenticated)
+- A shared profile link is rendered on the server; the page and its metadata use one analysis
+- An analysis has a 12 second deadline; the calendar and language reads have 6 seconds, then the profile renders without them
+- Concurrent searches for a login share one analysis, and at most four analyses run at once
+- Complete results are reused for 5 minutes, and GitHub responses are cached for 1 hour
+- Rate limit responses are reported with the wait time when GitHub gives one
+
+These limits apply to each server instance. They do not limit individual visitors.
 
 ## 🧪 Testing Example Usernames
 

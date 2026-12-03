@@ -8,10 +8,12 @@ export interface RetryOptions {
   maxDelay?: number;
   backoffMultiplier?: number;
   shouldRetry?: (error: any) => boolean;
+  /** Stops further attempts and any backoff wait. */
+  signal?: AbortSignal;
   onRetry?: (attempt: number, error: any) => void;
 }
 
-const DEFAULT_OPTIONS: Required<RetryOptions> = {
+const DEFAULT_OPTIONS: Required<Omit<RetryOptions, "signal">> = {
   maxAttempts: 3,
   initialDelay: 1000, // 1 second
   maxDelay: 10000, // 10 seconds
@@ -26,6 +28,19 @@ const DEFAULT_OPTIONS: Required<RetryOptions> = {
   },
   onRetry: () => {},
 };
+
+/** Resolves after `ms`, or as soon as the signal aborts. */
+function wait(ms: number, signal?: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener("abort", done);
+  });
+}
 
 /**
  * Retry a function with exponential backoff
@@ -52,7 +67,7 @@ export async function retryWithBackoff<T>(
       }
 
       // Don't retry if error is not retryable
-      if (!opts.shouldRetry(error)) {
+      if (opts.signal?.aborted || !opts.shouldRetry(error)) {
         throw error;
       }
 
@@ -66,7 +81,8 @@ export async function retryWithBackoff<T>(
       opts.onRetry(attempt, error);
 
       // Wait before retrying
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await wait(delay, opts.signal);
+      if (opts.signal?.aborted) throw error;
     }
   }
 
