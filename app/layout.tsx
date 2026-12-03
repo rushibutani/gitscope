@@ -40,6 +40,14 @@ export const metadata: Metadata = {
     title: "GitScope — GitHub Developer Insights",
     description:
       "Explore public GitHub profiles through repository, language, contribution, and development activity insights.",
+    images: [
+      {
+        url: "/social-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GitScope: understand any GitHub profile at a glance.",
+      },
+    ],
   },
 };
 

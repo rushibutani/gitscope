@@ -14,7 +14,7 @@ import type { GitHubAnalytics, RepositoryDisplay } from "../types/github";
 function repo(
   name: string,
   stars: number,
-  updatedAtIso: string
+  pushedAtIso: string
 ): RepositoryDisplay {
   return {
     id: stars,
@@ -24,8 +24,8 @@ function repo(
     forks: 10 - stars,
     language: name,
     languageColor: "#000",
-    updatedAt: "",
-    updatedAtIso,
+    pushedAt: "",
+    pushedAtIso,
     url: "",
   };
 }
@@ -53,7 +53,7 @@ describe("repository sorting", () => {
     assert.deepEqual(names("name", "asc"), ["alpha", "beta", "gamma"]);
     assert.deepEqual(names("stars", "desc"), ["gamma", "beta", "alpha"]);
     assert.deepEqual(names("forks", "desc"), ["alpha", "beta", "gamma"]);
-    assert.deepEqual(names("updated", "asc"), ["beta", "gamma", "alpha"]);
+    assert.deepEqual(names("pushed", "asc"), ["beta", "gamma", "alpha"]);
     assert.equal(repos[0].name, "beta", "input is not reordered");
   });
 

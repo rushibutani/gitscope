@@ -21,7 +21,7 @@ export default function RepositoryHighlights({
         Repository Highlights
       </h2>
       <p className="mt-1.5 text-sm text-muted">
-        Leaders by stars, forks, and recent updates among the analyzed
+        Leaders by stars, forks, and latest push among the analyzed
         repositories.
       </p>
       <div

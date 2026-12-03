@@ -9,7 +9,7 @@ When goals conflict, rank them: security and correct data, accessibility, user e
 ## Work efficiently
 
 - Search with `rg` for the symbol and its callers, then read only the relevant range. Do not reread unchanged files. Open generated files, dependencies and logs only to answer a specific question.
-- Read only the matching section of [the audit](GITSCOPE_AUDIT.md). It describes revision `5990fb4`, so confirm a finding in current code before acting on it.
+- A local `GITSCOPE_AUDIT.md` may exist; it is not committed. Read only the matching section. It describes revision `5990fb4`, so confirm a finding in current code before acting on it.
 - Match investigation to risk. Batch independent reads and checks. Keep command output short.
 - Delegate only when authorized and the work is independent. For long tasks, retain decisions, checks and open issues.
 - Make a small, clearly scoped change directly. For work that spans the data path or changes behavior in several places, state a short plan first.

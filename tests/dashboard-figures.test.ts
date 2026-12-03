@@ -8,7 +8,7 @@ function repo(
   name: string,
   stars: number,
   forks: number,
-  updatedAtIso = "2026-01-01T00:00:00Z"
+  pushedAtIso = "2026-01-01T00:00:00Z"
 ): RepositoryDisplay {
   return {
     id: name.length,
@@ -18,8 +18,8 @@ function repo(
     forks,
     language: "TypeScript",
     languageColor: "#3178c6",
-    updatedAt: updatedAtIso,
-    updatedAtIso,
+    pushedAt: pushedAtIso,
+    pushedAtIso,
     url: `https://github.com/example/${name}`,
   };
 }
@@ -39,7 +39,7 @@ describe("pickHighlights", () => {
   it("omits star and fork awards when every count is zero", () => {
     assert.deepEqual(
       pickHighlights([repo("Solo", 0, 0)]).map((i) => i.label),
-      ["Recently updated"]
+      ["Latest push"]
     );
     assert.deepEqual(pickHighlights([]), []);
   });
@@ -58,6 +58,12 @@ describe("coverage wording", () => {
       totalsNote(partial, 72),
       /72 original repositories among the latest 100 of 240/
     );
+  });
+
+  it("groups large account sizes", () => {
+    const large = { ...partial, publicRepos: 1149 };
+    assert.match(totalsNote(large, 100), /of 1,149 public/);
+    assert.match(noOriginalsMessage(large).detail, /of 1,149 public/);
   });
 
   it("does not claim there are no originals beyond the sample", () => {

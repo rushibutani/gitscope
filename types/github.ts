@@ -28,7 +28,8 @@ export interface GitHubRepository {
   language: string | null;
   updated_at: string;
   created_at: string;
-  pushed_at: string;
+  /** Null when GitHub has no push on record. */
+  pushed_at: string | null;
   fork: boolean;
   size: number;
   watchers_count: number;
@@ -61,11 +62,9 @@ export interface ProfileData {
   followers: number;
   following: number;
   publicRepos: number;
-  accountAge: string;
   location: string;
   company: string;
   blog: string;
-  twitterUsername: string;
   profileUrl: string;
   joinDate: string;
 }
@@ -85,8 +84,9 @@ export interface RepositoryDisplay {
   forks: number;
   language: string;
   languageColor: string;
-  updatedAt: string;
-  updatedAtIso: string;
+  /** The latest push, formatted for display. */
+  pushedAt: string;
+  pushedAtIso: string | null;
   url: string;
 }
 

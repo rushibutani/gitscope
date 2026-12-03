@@ -31,7 +31,7 @@ export function pickHighlights(
   if (!repositories.length) return [];
   const starred = maxBy(repositories, (repo) => repo.stars);
   const forked = maxBy(repositories, (repo) => repo.forks);
-  const recent = maxBy(repositories, (repo) => Date.parse(repo.updatedAtIso));
+  const pushed = repositories.filter((repo) => repo.pushedAtIso);
 
   const highlights: RepositoryHighlight[] = [];
   if (starred.stars > 0) {
@@ -48,10 +48,13 @@ export function pickHighlights(
       stat: count(forked.forks, "fork"),
     });
   }
-  highlights.push({
-    label: "Recently updated",
-    repo: recent,
-    stat: recent.updatedAt,
-  });
+  if (pushed.length) {
+    const recent = maxBy(pushed, (repo) => Date.parse(repo.pushedAtIso ?? ""));
+    highlights.push({
+      label: "Latest push",
+      repo: recent,
+      stat: recent.pushedAt,
+    });
+  }
   return highlights;
 }

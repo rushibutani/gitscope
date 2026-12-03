@@ -9,7 +9,7 @@ import type {
   ContributionCalendar,
 } from "../types/github";
 import { getLanguageColor } from "./github-api.ts";
-import { formatDate, calculateAccountAge } from "./utils/formatting.ts";
+import { formatDate } from "./utils/formatting.ts";
 
 /**
  * Transform GitHub user data to profile display format
@@ -23,11 +23,9 @@ export function transformProfile(user: GitHubUser): ProfileData {
     followers: user.followers,
     following: user.following,
     publicRepos: user.public_repos,
-    accountAge: calculateAccountAge(user.created_at),
     location: user.location || "",
     company: user.company || "",
     blog: user.blog || "",
-    twitterUsername: user.twitter_username || "",
     profileUrl: user.html_url,
     joinDate: formatDate(user.created_at),
   };
@@ -92,8 +90,8 @@ export function transformRepositories(
       forks: repo.forks_count,
       language: repo.language || "Unknown",
       languageColor: getLanguageColor(repo.language || ""),
-      updatedAt: formatDate(repo.updated_at),
-      updatedAtIso: repo.updated_at,
+      pushedAt: repo.pushed_at ? formatDate(repo.pushed_at) : "Unavailable",
+      pushedAtIso: repo.pushed_at,
       url: repo.html_url,
     }))
     .sort((a, b) => b.stars - a.stars); // Sort by stars
@@ -104,22 +102,23 @@ export function transformRepositories(
  */
 export function calculateActivityMetrics(
   repositories: GitHubRepository[],
-  contributions: ContributionCalendar
+  contributions: ContributionCalendar,
+  now = new Date()
 ): ActivityMetrics {
-  const now = new Date();
-  const threeMonthsAgo = new Date(
-    now.getFullYear(),
-    now.getMonth() - 3,
-    now.getDate()
+  const threeMonthsAgo = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth() - 3,
+    now.getUTCDate()
   );
 
   // Keep activity, stars, and the repository explorer on the same scope:
   // original public repositories only (forks are excluded).
   const ownRepositories = repositories.filter((repo) => !repo.fork);
 
-  // Count repositories updated in the last three months.
+  // Count repositories pushed to in the last three months. `updated_at` also
+  // moves without any code change, so it would overstate this.
   const activeRepos = ownRepositories.filter(
-    (repo) => new Date(repo.updated_at) > threeMonthsAgo
+    (repo) => repo.pushed_at && Date.parse(repo.pushed_at) >= threeMonthsAgo
   );
 
   // Calculate total stars

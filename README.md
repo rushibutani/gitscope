@@ -12,7 +12,7 @@ GitScope helps you understand a public GitHub profile and find a repository wort
 - **Headline figures**: stars and forks on the analyzed repositories, and contributions, each labelled with what it covers
 - **Contribution calendar**: the 12 months GitHub shows on the profile. Pick a day by tap, hover, keyboard (one Tab stop, arrow keys between days), the previous and next day buttons, or the date field
 - **Languages**: bars showing each language's share of bytes in the analyzed repositories
-- **Highlights and signals**: leaders by stars, forks and recent updates, plus plain observations from the same data
+- **Highlights and signals**: leaders by stars, forks and latest push, plus plain observations from the same data
 - **Repository explorer**: a searchable table of original repositories, sortable by every column, shown 20 at a time
 - **Shareable links**: `/?user=<login>` is rendered on the server, and Back and Forward restore profiles
 - **States**: loading skeletons, retryable errors, rate limit wait times and explanations when there is nothing to show
@@ -153,7 +153,7 @@ Raw GitHub API responses are transformed server-side into UI-ready data structur
 
 GitHub's REST API doesn't expose contribution counts, so GitScope reads the public calendar GitHub renders for every profile (`github.com/users/<username>/contributions`, cached for an hour) and uses its exact daily counts and intensity levels.
 
-That page isn't a formal API. If it can't be fetched or parsed, the chart falls back to the dates the user's public repositories were last updated, and says so: its title changes to "Public Repository Activity" and a note explains what the cells represent. An estimate is never presented as GitHub's count.
+That page isn't a formal API. If it can't be fetched or parsed, the chart falls back to the dates of the latest push to the user's public repositories, and says so: its title changes to "Public Repository Activity" and a note explains what the cells represent. An estimate is never presented as GitHub's count.
 
 Language share and the repository figures are calculated from up to 100 most recently updated repositories, with languages fetched for the ten most recently updated original (non-fork) repositories.
 

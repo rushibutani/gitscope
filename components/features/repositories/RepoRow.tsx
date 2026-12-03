@@ -66,8 +66,8 @@ export default function RepoRow({ repo }: { repo: RepositoryDisplay }) {
         {formatCompactNumber(repo.forks)}
       </td>
       <td role="cell" className={`${CELL} md:text-right`}>
-        <CellLabel>Updated</CellLabel>
-        {repo.updatedAt}
+        <CellLabel>Last push</CellLabel>
+        {repo.pushedAt}
       </td>
     </tr>
   );
