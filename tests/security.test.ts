@@ -47,9 +47,16 @@ describe("response headers", () => {
     );
     assert.equal(headers.get("X-Content-Type-Options"), "nosniff");
     assert.equal(headers.get("X-Frame-Options"), "DENY");
-    assert.equal(headers.get("Content-Security-Policy"), "frame-ancestors 'none'");
-    const report = headers.get("Content-Security-Policy-Report-Only") ?? "";
-    assert.match(report, /default-src 'self'/);
-    assert.doesNotMatch(report, /unsafe-eval/);
+    assert.equal(headers.has("Content-Security-Policy-Report-Only"), false);
+    const policy = headers.get("Content-Security-Policy") ?? "";
+    for (const directive of [
+      "default-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "frame-ancestors 'none'",
+    ]) {
+      assert.ok(policy.split("; ").includes(directive), directive);
+    }
+    assert.doesNotMatch(policy, /unsafe-eval/);
   });
 });

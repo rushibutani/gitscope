@@ -1,0 +1,62 @@
+import type { ApiError } from "../../types/github";
+
+function describe(error: ApiError, username: string) {
+  switch (error.type) {
+    case "not_found":
+      return [
+        "User not found",
+        `We couldn't find a public GitHub profile for @${username}.`,
+      ];
+    case "rate_limit":
+      return ["Request limit reached", error.message];
+    case "network_error":
+      return [
+        "Connection interrupted",
+        "The analysis didn't complete. Check your connection and try again.",
+      ];
+    default:
+      return [
+        "Something went wrong",
+        "The profile couldn't be analyzed right now. Please try again.",
+      ];
+  }
+}
+
+export default function ErrorState({
+  error,
+  username,
+  retry,
+  focusSearch,
+}: {
+  error: ApiError;
+  username: string;
+  retry: () => void;
+  focusSearch: () => void;
+}) {
+  const [title, detail] = describe(error, username);
+
+  return (
+    <section
+      role="alert"
+      className="mx-auto max-w-xl border-y border-border py-16 text-center"
+    >
+      <p className="eyebrow">Analysis unavailable</p>
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">{title}</h1>
+      <p className="mt-3 break-words text-sm leading-6 text-muted">{detail}</p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={focusSearch}
+        >
+          Try another username
+        </button>
+        {error.type !== "not_found" && (
+          <button type="button" className="primary-button" onClick={retry}>
+            Retry
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

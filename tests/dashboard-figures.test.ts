@@ -20,7 +20,6 @@ function repo(
     languageColor: "#3178c6",
     updatedAt: updatedAtIso,
     updatedAtIso,
-    isStale: false,
     url: `https://github.com/example/${name}`,
   };
 }

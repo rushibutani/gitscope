@@ -22,13 +22,6 @@ export function formatBytes(bytes: number): string {
   return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
 }
 
-/**
- * Format number with locale string
- */
-export function formatNumber(num: number): string {
-  return num.toLocaleString();
-}
-
 export function formatCompactNumber(num: number): string {
   if (num < 1000) return num.toLocaleString();
   return new Intl.NumberFormat("en-US", {

@@ -87,16 +87,13 @@ export interface RepositoryDisplay {
   languageColor: string;
   updatedAt: string;
   updatedAtIso: string;
-  isStale: boolean;
   url: string;
 }
 
 export interface ActivityMetrics {
-  score: number;
   totalContributions: number;
   averageContributionsPerMonth: number;
   mostActiveMonth: string;
-  recentActivityLevel: "high" | "medium" | "low" | "none";
   totalStars: number;
   activeReposCount: number;
 }
