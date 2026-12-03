@@ -133,6 +133,16 @@ npm test
 
 Tests use Node's built-in runner and need Node.js 22.18 or newer.
 
+Run the other checks with:
+
+```bash
+npm run lint
+npm run build
+npm run typecheck
+```
+
+GitHub Actions runs all four on every pull request and on pushes to `main`.
+
 ### Building for Production
 
 ```bash
