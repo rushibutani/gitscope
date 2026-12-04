@@ -13,7 +13,6 @@
   --foreground: #edf1f5;
   --muted: #9fa9b4;
   --card: #0f141a;
-  --surface: #0f141a;
   --surface-2: #171e27;
   --row-hover: #141b23;
   --border: #222a35;
@@ -52,7 +51,6 @@
   --foreground: #101828;
   --muted: #4f5b69;
   --card: #ffffff;
-  --surface: #ffffff;
   --surface-2: #eef2f6;
   --row-hover: #f5f8fb;
   --border: #e1e7ee;
@@ -351,11 +349,6 @@ a {
 
   .search-form p {
     grid-column: 1/-1;
-  }
-
-  .heat-cell {
-    height: 12px;
-    width: 12px;
   }
 }
 

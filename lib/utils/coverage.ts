@@ -6,7 +6,7 @@ function formatCount(value: number) {
 }
 
 /** True when the account has more public repositories than were fetched. */
-export function isPartialSample({
+function isPartialSample({
   publicRepos,
   fetchedRepos,
 }: AnalysisCoverage) {

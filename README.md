@@ -44,8 +44,8 @@ tests/                     # Node test runner
 
 ### Prerequisites
 
-- Node.js 20.9+ and npm/yarn/pnpm
-- GitHub account (for API testing)
+- Node.js 20.9+ and npm
+- A GitHub account, only if you want to add a token
 
 ### Installation
 
@@ -60,10 +60,6 @@ cd gitscope
 
 ```bash
 npm install
-# or
-yarn install
-# or
-pnpm install
 ```
 
 3. **(Recommended) Configure GitHub Token for Production:**
@@ -93,16 +89,16 @@ GITHUB_TOKEN=github_pat_your_token_here
 3. Add no permissions
 4. Copy the token into `.env.local`
 
+If you created a classic token with the `public_repo` scope, [revoke it](https://github.com/settings/tokens) and replace it. That scope grants write access to public repositories.
+
+On a hosting platform, add `GITHUB_TOKEN` in its environment variable settings.
+
 ⚠️ **Security Note:** The token is used **server-side only** and never exposed to the browser. It's automatically ignored by git.
 
 4. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser
@@ -193,39 +189,6 @@ Try these GitHub profiles to see the dashboard in action:
 - [ ] Profile comparison mode (side-by-side)
 - [ ] Recent search history
 - [ ] Advanced filtering (by year, language, organization)
-
-## 📝 Environment Variables
-
-### GitHub API Token (Recommended for Production)
-
-```bash
-# .env.local (never commit this file)
-GITHUB_TOKEN=github_pat_your_token_here
-```
-
-**Why use a token?**
-
-- **Without token:** 60 API requests/hour (very limited, ~2 searches)
-- **With token:** 5,000 requests/hour (production-ready, hundreds of searches)
-
-**Security Guarantees:**
-
-- ✅ Token used **server-side only** (server rendering and Server Actions)
-- ✅ Never sent to browser or exposed in client code
-- ✅ Automatically excluded from git via `.gitignore`
-- ✅ Optional - app works without it (degraded experience)
-
-**Creating a Token:**
-
-1. Go to GitHub Settings → Developer settings → Personal access tokens → [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new)
-2. Set an expiry date and keep repository access at **Public repositories** (read-only)
-3. Add no permissions
-4. Copy the token into `.env.local`
-
-If you created a classic token with the `public_repo` scope, [revoke it](https://github.com/settings/tokens) and replace it. That scope grants write access to public repositories.
-
-**For Deployment (Vercel/Netlify):**
-Add `GITHUB_TOKEN` as an environment variable in your hosting platform's dashboard.
 
 ## 🤝 Contributing
 

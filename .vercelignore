@@ -1,0 +1,12 @@
+# In the repository, but not needed to build or run the deployed app.
+.github
+tests
+.editorconfig
+.prettierrc
+AGENTS.md
+CLAUDE.md
+
+# Local only, for deployments made with the Vercel CLI.
+GITSCOPE_AUDIT.md
+.env*
+!.env.example

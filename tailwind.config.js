@@ -2,7 +2,6 @@
 module.exports = {
   darkMode: ["selector", '[data-theme="dark"]'],
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
@@ -15,7 +14,6 @@ module.exports = {
         foreground: "var(--foreground)",
         muted: "var(--muted)",
         card: "var(--card)",
-        surface: "var(--surface)",
         "surface-2": "var(--surface-2)",
         "row-hover": "var(--row-hover)",
         border: "var(--border)",
