@@ -225,7 +225,7 @@ export default function ContributionChart({
             // Keeps a focused day from scrolling in behind the weekday column.
             style={{ scrollPaddingLeft: LABEL_WIDTH }}
           >
-            <div className="mx-auto w-max">
+            <div className="wipe-in mx-auto w-max">
               <div
                 className="relative mb-2 ml-10 h-4 text-[10px] text-muted"
                 style={{

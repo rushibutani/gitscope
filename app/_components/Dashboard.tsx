@@ -25,8 +25,8 @@ export default function Dashboard({
   const noOriginals = noOriginalsMessage(coverage);
 
   return (
-    <div className="animate-fade-in space-y-6">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div className="enter-stagger space-y-6">
+      <div className="enter-first grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <ProfileCard profile={profile} />
         <ContributionTile contributions={contributions} />
       </div>

@@ -37,7 +37,7 @@ export default function LanguageChart({
           {/* Every language's share in one bar. The list below names them. */}
           <div
             aria-hidden="true"
-            className="mt-6 flex h-9 gap-0.5 overflow-hidden rounded-full bg-surface-2"
+            className="grow-x mt-6 flex h-9 gap-0.5 overflow-hidden rounded-full bg-surface-2"
           >
             {languages.map((language) => (
               <span

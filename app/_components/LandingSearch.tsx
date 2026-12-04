@@ -40,20 +40,20 @@ export default function LandingSearch({
   return (
     <section
       ref={heroRef}
-      className="mx-auto flex max-w-6xl flex-col items-center pt-5 text-center md:pt-[clamp(1.5rem,5vh,3.5rem)]"
+      className="enter-stagger mx-auto flex max-w-6xl flex-col items-center pt-5 text-center md:pt-[clamp(1.5rem,5vh,3.5rem)]"
     >
-      <p className="eyebrow-pill animate-fade-in">
+      <p className="eyebrow-pill">
         <span
           aria-hidden="true"
           className="h-1.5 w-1.5 rounded-full bg-primary"
         />
         Free · No sign-in needed
       </p>
-      <h1 className="hero-title animate-slide-up">
+      <h1 className="hero-title">
         GitHub profiles,{" "}
         <span className="block text-primary">beautifully clear.</span>
       </h1>
-      <p className="mt-6 max-w-2xl animate-slide-up text-balance text-base leading-7 text-muted sm:text-lg sm:leading-8">
+      <p className="mt-6 max-w-2xl text-balance text-base leading-7 text-muted sm:text-lg sm:leading-8">
         See what someone builds, the languages they use, and which repositories
         are worth opening.
       </p>
@@ -75,7 +75,7 @@ export default function LandingSearch({
       </div>
       <div className="mt-16 grid w-full gap-4 text-left md:grid-cols-3">
         {PREVIEWS.map(({ title, copy, Icon, tone }) => (
-          <div key={title} className={`tile ${tone}`}>
+          <div key={title} className={`tile lift reveal ${tone}`}>
             <Icon size={28} />
             <h2 className="display mt-10 text-3xl">{title}</h2>
             <p className="mt-2 text-sm leading-6">{copy}</p>

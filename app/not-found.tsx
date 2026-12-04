@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="panel w-full max-w-md px-6 py-12 text-center">
+      <div className="enter panel w-full max-w-md px-6 py-12 text-center">
         <p className="eyebrow">Error 404</p>
         <h1 className="display mt-4 text-3xl sm:text-4xl">
           This page wandered off

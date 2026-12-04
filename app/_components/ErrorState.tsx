@@ -38,7 +38,7 @@ export default function ErrorState({
   return (
     <section
       role="alert"
-      className="panel mx-auto max-w-xl px-6 py-14 text-center"
+      className="enter panel mx-auto max-w-xl px-6 py-14 text-center"
     >
       <span
         aria-hidden="true"

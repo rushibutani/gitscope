@@ -19,7 +19,7 @@ export default function Error({
     <main className="flex min-h-screen items-center justify-center px-4">
       <div
         role="alert"
-        className="panel w-full max-w-md px-6 py-12 text-center"
+        className="enter panel w-full max-w-md px-6 py-12 text-center"
       >
         <p className="eyebrow">Unexpected error</p>
         <h1 className="display mt-4 text-3xl sm:text-4xl">

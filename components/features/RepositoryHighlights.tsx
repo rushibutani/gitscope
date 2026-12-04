@@ -33,7 +33,7 @@ export default function RepositoryHighlights({
             href={repo.url}
             target="_blank"
             rel="noreferrer"
-            className="highlight-card"
+            className="highlight-card reveal"
           >
             <span
               className={`self-start rounded-full px-3.5 py-1.5 text-xs font-bold ${TONES[label]}`}
