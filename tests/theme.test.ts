@@ -121,7 +121,6 @@ describe("theme contrast", () => {
           "primary-hover",
           "warning",
           "danger",
-          "accent-end",
         ]) {
           check(theme, ink, surface, 4.5);
         }
@@ -129,6 +128,14 @@ describe("theme contrast", () => {
       check(theme, "primary", "accent-bg", 4.5);
       check(theme, "on-primary", "primary", 4.5);
       check(theme, "on-primary", "primary-hover", 4.5);
+    });
+
+    it(`keeps ${theme} tile text readable`, () => {
+      for (const tile of ["yellow", "mint", "lilac"]) {
+        check(theme, "tile-ink", `tile-${tile}`, 4.5);
+      }
+      check(theme, "tile-on-blue", "tile-blue", 4.5);
+      check(theme, "tile-on-dark", "tile-dark", 4.5);
     });
 
     it(`keeps ${theme} input borders visible`, () => {

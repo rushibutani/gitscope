@@ -15,6 +15,10 @@ import {
   type Sort,
   type SortKey,
 } from "../../../lib/utils/repo-sort";
+import {
+  filterRepositories,
+  topLanguages,
+} from "../../../lib/utils/repo-filter";
 import RepoRow from "./RepoRow";
 
 const PAGE_SIZE = 20;
@@ -49,18 +53,13 @@ export default function RepoTable({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>({ key: "stars", direction: "desc" });
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const [language, setLanguage] = useState<string | null>(null);
+  const languages = useMemo(() => topLanguages(repositories), [repositories]);
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const rows = needle
-      ? repositories.filter((repo) =>
-          [repo.name, repo.description, repo.language].some((value) =>
-            value.toLowerCase().includes(needle)
-          )
-        )
-      : repositories;
+    const rows = filterRepositories(repositories, query, language);
     return sortRepositories(rows, sort);
-  }, [repositories, query, sort]);
+  }, [repositories, query, language, sort]);
   const visible = filtered.slice(0, limit);
 
   function applySort(next: Sort) {
@@ -69,11 +68,11 @@ export default function RepoTable({
   }
 
   return (
-    <section aria-labelledby="repository-heading">
+    <section aria-labelledby="repository-heading" className="pt-6">
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 id="repository-heading" className="section-title">
-            Repository Explorer
+            All repositories
           </h2>
           <p className="mt-1.5 text-sm text-muted">{scopeNote(coverage)}</p>
         </div>
@@ -107,6 +106,29 @@ export default function RepoTable({
           />
         </div>
       </div>
+
+      {languages.length > 1 && (
+        <div
+          role="group"
+          aria-label="Filter by language"
+          className="mt-5 flex flex-wrap gap-2"
+        >
+          {[null, ...languages].map((option) => (
+            <button
+              key={option ?? ""}
+              type="button"
+              className="chip"
+              aria-pressed={language === option}
+              onClick={() => {
+                setLanguage(option);
+                setLimit(PAGE_SIZE);
+              }}
+            >
+              {option ?? "All"}
+            </button>
+          ))}
+        </div>
+      )}
 
       <p role="status" className="mt-5 text-xs text-muted">
         Showing {visible.length} of {filtered.length} matching repositories

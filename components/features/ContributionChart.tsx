@@ -13,7 +13,6 @@ import type {
   ContributionDay,
 } from "../../types/github";
 import { getLevelColor } from "../../lib/utils/color-helpers";
-import { formatCompactNumber } from "../../lib/utils/formatting";
 import { activityWording } from "../../lib/utils/activity-wording";
 import DaySelector from "./DaySelector";
 
@@ -22,8 +21,8 @@ interface ContributionChartProps {
   activity: ActivityMetrics;
 }
 
-// Grid pitch: a 12px cell and 3px of spacing. The month labels are placed with it.
-const CELL_PITCH = 15;
+// Grid pitch: a 15px cell and 3px of spacing. The month labels are placed with it.
+const CELL_PITCH = 18;
 // The weekday column stays put while the weeks scroll under it.
 const LABEL_WIDTH = 40;
 const WEEKDAYS = [
@@ -210,7 +209,7 @@ export default function ContributionChart({
         </span>
       </div>
 
-      <div className="mt-6 grid gap-7 border-t border-border pt-6 xl:grid-cols-[minmax(0,1fr)_220px]">
+      <div className="mt-6">
         <div className="min-w-0">
           {!isRealCalendar && (
             <p className="mb-4 text-xs leading-5 text-warning">
@@ -226,7 +225,7 @@ export default function ContributionChart({
             // Keeps a focused day from scrolling in behind the weekday column.
             style={{ scrollPaddingLeft: LABEL_WIDTH }}
           >
-            <div className="w-max min-w-full">
+            <div className="mx-auto w-max">
               <div
                 className="relative mb-2 ml-10 h-4 text-[10px] text-muted"
                 style={{ width: contributions.weeks.length * CELL_PITCH }}
@@ -360,13 +359,8 @@ export default function ContributionChart({
           </p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 sm:grid-cols-4 xl:grid-cols-1 xl:border-l xl:border-t-0 xl:pl-7 xl:pt-0">
+        <dl className="mt-6 grid grid-cols-2 gap-6 border-t border-border pt-6">
           {[
-            [
-              wording.totalLabel,
-              formatCompactNumber(contributions.totalContributions),
-            ],
-            ["Repos pushed, last 3 months", activity.activeReposCount],
             [
               wording.averageLabel,
               // Some activity must not read as none after rounding.
@@ -376,10 +370,8 @@ export default function ContributionChart({
             ["Most active month", activity.mostActiveMonth],
           ].map(([term, detail]) => (
             <div key={term}>
-              <dt className="text-[11px] uppercase tracking-wider text-muted">
-                {term}
-              </dt>
-              <dd className="mt-1.5 font-mono text-sm">{detail}</dd>
+              <dt className="text-xs text-muted">{term}</dt>
+              <dd className="display mt-1.5 text-xl sm:text-2xl">{detail}</dd>
             </div>
           ))}
         </dl>

@@ -47,7 +47,7 @@ export default function ProfileSignals({
   return (
     <section aria-labelledby="signals-heading" className="panel panel-body">
       <h2 id="signals-heading" className="section-title">
-        Profile Signals
+        Profile signals
       </h2>
       <p className="mt-1.5 text-sm text-muted">
         Deterministic observations from public data.
@@ -55,9 +55,7 @@ export default function ProfileSignals({
       <dl className="mt-5 divide-y divide-border border-t border-border">
         {signals.map(([term, detail]) => (
           <div key={term} className="py-4 last:pb-0">
-            <dt className="text-xs uppercase tracking-wider text-muted">
-              {term}
-            </dt>
+            <dt className="text-xs font-semibold text-primary">{term}</dt>
             <dd className="mt-1.5 break-words text-sm leading-6">{detail}</dd>
           </div>
         ))}

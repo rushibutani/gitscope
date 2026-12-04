@@ -7,7 +7,7 @@ import type { ContributionCalendar } from "../../types/github";
 export function activityWording(source: ContributionCalendar["source"]) {
   if (source === "github") {
     return {
-      title: "Contribution Activity",
+      title: "Contribution activity",
       description:
         "Daily contributions as shown on this GitHub profile, which can include anonymized private ones.",
       metricLabel: "Contributions",
@@ -18,7 +18,7 @@ export function activityWording(source: ContributionCalendar["source"]) {
     };
   }
   return {
-    title: "Public Repository Activity",
+    title: "Public repository activity",
     description:
       "Each fetched repository, forks included, counted once on the day of its latest push (UTC).",
     metricLabel: "Repos pushed, last year",
