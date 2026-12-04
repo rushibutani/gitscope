@@ -8,7 +8,7 @@ export default function Footer() {
         </div>
         <div className="flex flex-wrap gap-4">
           <a
-            className="focus-ring rounded transition-colors hover:text-foreground"
+            className="focus-ring inline-flex min-h-6 items-center rounded transition-colors hover:text-foreground"
             href="https://docs.github.com/en/rest"
             target="_blank"
             rel="noreferrer"

@@ -30,12 +30,12 @@ export default function Dashboard({
         <ProfileCard profile={profile} />
         <ContributionTile contributions={contributions} />
       </div>
-      <MetricStrip analytics={analytics} />
+      {repositories.length > 0 && <MetricStrip analytics={analytics} />}
       {/* The calendar has its own source, so it shows even without original repositories. */}
       <ContributionChart contributions={contributions} activity={activity} />
       {!repositories.length ? (
         <section className="panel px-6 py-14 text-center">
-          <h2 className="text-2xl font-semibold">{noOriginals.title}</h2>
+          <h2 className="section-title">{noOriginals.title}</h2>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted">
             {noOriginals.detail}
           </p>

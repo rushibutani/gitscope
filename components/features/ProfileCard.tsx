@@ -23,7 +23,7 @@ export default function ProfileCard({ profile }: { profile: ProfileData }) {
           fetchPriority="high"
           className="h-20 w-20 rounded-[1.75rem] bg-surface-2 object-cover shadow-[var(--shadow-raised)] ring-1 ring-border-strong sm:h-24 sm:w-24"
         />
-        <div className="min-w-0">
+        <div className="min-w-0 [overflow-wrap:anywhere]">
           <h1
             id="profile-title"
             className="display break-words text-4xl sm:text-5xl"
@@ -40,18 +40,18 @@ export default function ProfileCard({ profile }: { profile: ProfileData }) {
           )}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
             {profile.location && (
-              <span className="inline-flex items-center gap-1.5">
-                <LocationIcon />
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+                <LocationIcon className="shrink-0" />
                 {profile.location}
               </span>
             )}
             {profile.company && (
-              <span className="inline-flex items-center gap-1.5">
-                <CompanyIcon />
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+                <CompanyIcon className="shrink-0" />
                 {profile.company}
               </span>
             )}
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
               <CalendarIcon />
               Joined {profile.joinDate}
             </span>

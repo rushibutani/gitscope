@@ -21,8 +21,8 @@ interface ContributionChartProps {
   activity: ActivityMetrics;
 }
 
-// Grid pitch: a 15px cell and 3px of spacing. The month labels are placed with it.
-const CELL_PITCH = 18;
+// A cell and its 3px of spacing. The cell size is set in globals.css.
+const CELL_PITCH = "(var(--heat-size) + 3px)";
 // The weekday column stays put while the weeks scroll under it.
 const LABEL_WIDTH = 40;
 const WEEKDAYS = [
@@ -228,14 +228,16 @@ export default function ContributionChart({
             <div className="mx-auto w-max">
               <div
                 className="relative mb-2 ml-10 h-4 text-[10px] text-muted"
-                style={{ width: contributions.weeks.length * CELL_PITCH }}
+                style={{
+                  width: `calc(${contributions.weeks.length} * ${CELL_PITCH})`,
+                }}
                 aria-hidden="true"
               >
                 {monthLabels.map((month) => (
                   <span
                     key={`${month.key}-${month.weekIndex}`}
                     className="absolute top-0"
-                    style={{ left: month.weekIndex * CELL_PITCH }}
+                    style={{ left: `calc(${month.weekIndex} * ${CELL_PITCH})` }}
                   >
                     {month.label}
                   </span>

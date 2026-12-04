@@ -47,7 +47,7 @@ export default function LandingSearch({
           aria-hidden="true"
           className="h-1.5 w-1.5 rounded-full bg-primary"
         />
-        Free to use. No sign-in needed.
+        Free · No sign-in needed
       </p>
       <h1 className="hero-title animate-slide-up">
         GitHub profiles,{" "}

@@ -286,11 +286,22 @@ a {
   }
 
   .text-link {
-    @apply inline-flex items-center gap-1.5 rounded text-foreground underline decoration-border-strong underline-offset-4 outline-none transition-colors hover:text-primary hover:decoration-primary focus-visible:ring-2 focus-visible:ring-primary;
+    @apply inline-flex min-h-6 items-center gap-1.5 rounded text-foreground underline decoration-border-strong underline-offset-4 outline-none transition-colors hover:text-primary hover:decoration-primary focus-visible:ring-2 focus-visible:ring-primary;
+  }
+
+  /* Smaller cells let a whole year fit from tablet-landscape widths. */
+  :root {
+    --heat-size: 12px;
+  }
+
+  @media (min-width: 1280px) {
+    :root {
+      --heat-size: 15px;
+    }
   }
 
   .heat-cell {
-    @apply h-[15px] w-[15px] rounded-[4px] outline-none transition-[filter] hover:brightness-110 focus-visible:ring-1 focus-visible:ring-primary;
+    @apply h-[var(--heat-size)] w-[var(--heat-size)] rounded-[3px] xl:rounded-[4px] outline-none transition-[filter] hover:brightness-110 focus-visible:ring-1 focus-visible:ring-primary;
     border: 1px solid var(--heat-border);
   }
 
