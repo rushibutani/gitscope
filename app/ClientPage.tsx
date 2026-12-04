@@ -14,7 +14,7 @@ import { normalizeUsername, parseUsername } from "../lib/utils/username";
 import { resultAnnouncement } from "../lib/utils/announcement";
 import type { ProfileView } from "../types/view";
 
-const SITE_TITLE = "GitScope — GitHub Developer Insights";
+const SITE_TITLE = "GitScope — GitHub profiles, beautifully clear";
 
 /** Next.js keeps useSearchParams and Back/Forward in step with the History API. */
 function navigate(url: string) {
@@ -162,7 +162,7 @@ export default function ClientPage({ initial }: { initial?: Initial }) {
   };
 
   return (
-    <div className="page-glow min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

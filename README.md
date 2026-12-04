@@ -1,4 +1,4 @@
-# GitScope — GitHub Developer Insights
+# GitScope — GitHub profiles, beautifully clear
 
 GitScope helps you understand a public GitHub profile and find a repository worth opening. Built with Next.js 16, React 19, strict TypeScript and Tailwind CSS 3.
 
@@ -9,11 +9,11 @@ GitScope helps you understand a public GitHub profile and find a repository wort
 ## ✨ Features
 
 - **Profile overview**: avatar, bio, location, company, join date, followers, following and public repository count
-- **Headline figures**: stars and forks on the analyzed repositories, and contributions, each labelled with what it covers
+- **Headline figures**: stars and forks on original repositories, recent pushes, and contributions, each labelled with what it covers
 - **Contribution calendar**: the 12 months GitHub shows on the profile. Pick a day by tap, hover, keyboard (one Tab stop, arrow keys between days), the previous and next day buttons, or the date picker
-- **Languages**: bars showing each language's share of bytes in the analyzed repositories
-- **Highlights and signals**: leaders by stars, forks and latest push, plus plain observations from the same data
-- **Repository explorer**: a searchable table of original repositories, sortable by every column, shown 20 at a time
+- **Languages**: one bar and a list showing each language's share of bytes in the analyzed repositories
+- **Worth opening and At a glance**: standouts by stars, forks and latest push, plus plain facts from the same data
+- **Repository explorer**: a searchable table of original repositories, filterable by language, sortable by every column, shown 20 at a time
 - **Shareable links**: `/?user=<login>` is rendered on the server, and Back and Forward restore profiles
 - **Light and dark themes**: follows the system setting until you pick one with the header toggle
 - **States**: loading skeletons, retryable errors, rate limit wait times and explanations when there is nothing to show
@@ -130,7 +130,7 @@ npm run start
 
 ## 🎨 Design
 
-Light and dark themes with a green accent, Inter for text and JetBrains Mono for figures. Both sets of color tokens live in `app/globals.css`, and `tests/theme.test.ts` checks their contrast. A small script in the page head applies the theme before the first paint. Reduced motion preferences are respected.
+A bento layout of rounded tiles in light and dark, with a blue accent. Bricolage Grotesque is used for headings and large figures, Plus Jakarta Sans for text and JetBrains Mono for code details. Both sets of color tokens live in `app/globals.css`, and `tests/theme.test.ts` checks their contrast. A small script in the page head applies the theme before the first paint. Reduced motion preferences are respected.
 
 ## 🔧 Key Technical Decisions
 
@@ -150,7 +150,7 @@ Raw GitHub API responses are transformed server-side into UI-ready data structur
 
 GitHub's REST API doesn't expose contribution counts, so GitScope reads the public calendar GitHub renders for every profile (`github.com/users/<username>/contributions`, cached for an hour) and uses its exact daily counts and intensity levels.
 
-That page isn't a formal API. If it can't be fetched or parsed, the chart falls back to the dates of the latest push to the user's public repositories, and says so: its title changes to "Public Repository Activity" and a note explains what the cells represent. An estimate is never presented as GitHub's count.
+That page isn't a formal API. If it can't be fetched or parsed, the chart falls back to the dates of the latest push to the user's public repositories, and says so: its title changes to "A year of repository activity" and a note explains what the cells represent. An estimate is never presented as GitHub's count.
 
 Language share and the repository figures are calculated from up to 100 most recently updated repositories, with languages fetched for the ten most recently updated original (non-fork) repositories.
 

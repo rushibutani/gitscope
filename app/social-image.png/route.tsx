@@ -14,7 +14,7 @@ export function GET() {
         flexDirection: "column",
         justifyContent: "center",
         padding: "0 96px",
-        background: "linear-gradient(135deg, #0f241b, #090c10 55%)",
+        background: "#0b0c12",
         color: "#edf1f5",
       }}
     >
@@ -29,13 +29,13 @@ export function GET() {
           />
           <path
             d="M9.5 17v-2.5M14 17v-5M18.5 17V9"
-            stroke="#3ddc84"
+            stroke="#93a5ff"
             strokeWidth="2"
             strokeLinecap="round"
           />
         </svg>
         <div style={{ display: "flex", fontSize: 48 }}>
-          Git<span style={{ color: "#3ddc84" }}>Scope</span>
+          Git<span style={{ color: "#93a5ff" }}>Scope</span>
         </div>
       </div>
       <div
@@ -48,11 +48,11 @@ export function GET() {
           letterSpacing: -2,
         }}
       >
-        <span>Understand any GitHub profile</span>
-        <span style={{ color: "#3ddc84" }}>at a glance.</span>
+        <span>GitHub profiles,</span>
+        <span style={{ color: "#93a5ff" }}>beautifully clear.</span>
       </div>
-      <div style={{ marginTop: 40, fontSize: 30, color: "#9fa9b4" }}>
-        Repositories, languages and activity from public GitHub data
+      <div style={{ marginTop: 40, fontSize: 30, color: "#a9adc0" }}>
+        Languages, activity and the repositories worth opening
       </div>
     </div>,
     { width: 1200, height: 630 }

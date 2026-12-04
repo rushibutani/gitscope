@@ -5,8 +5,8 @@ export const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 /** The page background of each theme, for the browser's own toolbar. */
 export const THEME_COLORS: Record<Theme, string> = {
-  light: "#f6f8fa",
-  dark: "#090c10",
+  light: "#f1f1f5",
+  dark: "#0b0c12",
 };
 
 /** A saved choice wins; anything else follows the system. */

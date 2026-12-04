@@ -1,5 +1,4 @@
 import type { GitHubAnalytics } from "../../types/github";
-import { activityWording } from "../../lib/utils/activity-wording";
 import { totalsNote } from "../../lib/utils/coverage";
 import { formatCompactNumber } from "../../lib/utils/formatting";
 
@@ -8,30 +7,38 @@ export default function MetricStrip({
 }: {
   analytics: GitHubAnalytics;
 }) {
-  const { activity, contributions, coverage, repositories } = analytics;
+  const { activity, coverage, repositories } = analytics;
   const totalForks = repositories.reduce((sum, repo) => sum + repo.forks, 0);
-  const metrics: [string, number][] = [
-    ["Stars on analyzed repos", activity.totalStars],
-    ["Forks of analyzed repos", totalForks],
+  // Past 100 public repositories only the latest are read.
+  const sampled = coverage.publicRepos > coverage.fetchedRepos;
+  const metrics: [string, number, string][] = [
+    ["Stars on original repos", activity.totalStars, "tile-yellow"],
+    ["Forks of original repos", totalForks, "tile-mint"],
     [
-      activityWording(contributions.source).metricLabel,
-      contributions.totalContributions,
+      sampled
+        ? `Of the latest ${coverage.fetchedRepos} repos, pushed to in the last 3 months`
+        : "Repos pushed to in the last 3 months",
+      activity.activeReposCount,
+      "tile-dark",
     ],
   ];
 
   return (
     <section aria-label="Key profile metrics">
-      <div className="metric-strip">
-        {metrics.map(([label, value]) => (
-          <div key={label} className="metric-item">
-            <strong title={value.toLocaleString("en-US")}>
+      <dl className="grid gap-4 md:grid-cols-3">
+        {metrics.map(([label, value, tone]) => (
+          <div
+            key={label}
+            className={`tile ${tone} flex-col-reverse justify-end gap-3`}
+          >
+            <dt className="text-sm font-medium">{label}</dt>
+            <dd className="tile-value" title={value.toLocaleString("en-US")}>
               {formatCompactNumber(value)}
-            </strong>
-            <span>{label}</span>
+            </dd>
           </div>
         ))}
-      </div>
-      <p className="mt-3 px-1 text-xs leading-5 text-muted">
+      </dl>
+      <p className="mt-3 px-2 text-xs leading-5 text-muted">
         {totalsNote(coverage, repositories.length)}
       </p>
     </section>

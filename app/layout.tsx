@@ -1,12 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "../lib/constants/thresholds";
 import { DARK_QUERY, THEME_COLORS, THEME_SCRIPT } from "../lib/utils/theme";
 
-const inter = Inter({
+const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -21,9 +31,9 @@ export const metadata: Metadata = {
   icons: {
     icon: "/icon.svg",
   },
-  title: "GitScope — GitHub Developer Insights",
+  title: "GitScope — GitHub profiles, beautifully clear",
   description:
-    "Explore public GitHub profiles through repository, language, contribution, and development activity insights.",
+    "See any public GitHub profile clearly: languages, a year of activity, and the repositories worth opening.",
   keywords: [
     "GitHub",
     "Analytics",
@@ -38,15 +48,15 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "GitScope",
-    title: "GitScope — GitHub Developer Insights",
+    title: "GitScope — GitHub profiles, beautifully clear",
     description:
-      "Explore public GitHub profiles through repository, language, contribution, and development activity insights.",
+      "See any public GitHub profile clearly: languages, a year of activity, and the repositories worth opening.",
     images: [
       {
         url: "/social-image.png",
         width: 1200,
         height: 630,
-        alt: "GitScope: understand any GitHub profile at a glance.",
+        alt: "GitScope: GitHub profiles, beautifully clear.",
       },
     ],
   },
@@ -76,7 +86,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body
-        className={`${inter.variable} ${jetBrainsMono.variable}`}
+        className={`${sans.variable} ${display.variable} ${jetBrainsMono.variable} font-sans`}
         suppressHydrationWarning
       >
         {children}

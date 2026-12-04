@@ -21,25 +21,25 @@ export default function ProfileSignals({
 
   const signals = [
     [
-      "Primary language",
+      "Main language",
       top
-        ? `${top.language} · ${top.percentage.toFixed(1)}% of analyzed code`
+        ? `${top.language} · ${top.percentage.toFixed(1)}% of the code read`
         : "No language data",
     ],
     [
-      "Language breadth",
+      "Language range",
       languages.length
-        ? `${languages.length} language${languages.length === 1 ? "" : "s"} represented`
+        ? `${languages.length} language${languages.length === 1 ? "" : "s"}`
         : "Not available",
     ],
     [
-      "Repository concentration",
+      "Where the stars are",
       totalStars
-        ? `${topShare}% of stars${starScope} belong to the top repository (${topRepo.name})`
-        : "No stars across analyzed repositories",
+        ? `${topShare}% of stars${starScope} are on ${topRepo.name}`
+        : "No stars on these repositories yet",
     ],
     [
-      "Recent maintenance",
+      "Recent activity",
       `${activity.activeReposCount}${latest} ${!sampled && activity.activeReposCount === 1 ? "repo" : "repos"} pushed to in the last 3 months`,
     ],
   ];
@@ -47,17 +47,13 @@ export default function ProfileSignals({
   return (
     <section aria-labelledby="signals-heading" className="panel panel-body">
       <h2 id="signals-heading" className="section-title">
-        Profile Signals
+        At a glance
       </h2>
-      <p className="mt-1.5 text-sm text-muted">
-        Deterministic observations from public data.
-      </p>
+      <p className="mt-1.5 text-sm text-muted">Plain facts from public data.</p>
       <dl className="mt-5 divide-y divide-border border-t border-border">
         {signals.map(([term, detail]) => (
           <div key={term} className="py-4 last:pb-0">
-            <dt className="text-xs uppercase tracking-wider text-muted">
-              {term}
-            </dt>
+            <dt className="text-xs font-semibold text-primary">{term}</dt>
             <dd className="mt-1.5 break-words text-sm leading-6">{detail}</dd>
           </div>
         ))}

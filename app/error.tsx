@@ -16,18 +16,18 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="page-glow flex min-h-screen items-center justify-center px-4">
+    <main className="flex min-h-screen items-center justify-center px-4">
       <div
         role="alert"
-        className="panel w-full max-w-md px-6 py-12 text-center"
+        className="enter panel w-full max-w-md px-6 py-12 text-center"
       >
         <p className="eyebrow">Unexpected error</p>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight">
-          Something Went Wrong
+        <h1 className="display mt-4 text-3xl sm:text-4xl">
+          Something went wrong
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          An unexpected error occurred. This might be temporary - try refreshing
-          the page or searching for a different user.
+          An unexpected problem stopped this page. Try again, or start over from
+          the home page.
         </p>
 
         {process.env.NODE_ENV === "development" && (
@@ -38,10 +38,10 @@ export default function Error({
 
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
           <button type="button" onClick={reset} className="primary-button">
-            Try Again
+            Try again
           </button>
           <Link href="/" className="secondary-button">
-            Go Home
+            Go home
           </Link>
         </div>
       </div>

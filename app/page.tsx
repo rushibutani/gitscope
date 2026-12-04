@@ -35,7 +35,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 
   const { profile } = result.data;
   const title = `${profile.name} (@${profile.username}) — GitScope`;
-  const description = `Explore public GitHub repository, language, contribution, and activity insights for @${profile.username}.`;
+  const description = `See the languages, activity and repositories worth opening for @${profile.username} on GitHub.`;
   return {
     title,
     description,

@@ -29,7 +29,7 @@ export default function DaySelector({
   );
   // `aria-disabled` rather than `disabled`, so focus stays put at either end.
   const button =
-    "secondary-button flex-1 px-3 sm:flex-none aria-disabled:cursor-not-allowed aria-disabled:opacity-55";
+    "secondary-button flex-1 whitespace-nowrap px-2 sm:flex-none sm:px-3 aria-disabled:cursor-not-allowed aria-disabled:opacity-55";
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">

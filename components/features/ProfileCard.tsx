@@ -13,8 +13,7 @@ export default function ProfileCard({ profile }: { profile: ProfileData }) {
   const website = safeWebsiteUrl(profile.blog);
   return (
     <section aria-labelledby="profile-title" className="panel panel-body">
-      <p className="eyebrow mb-6">Profile overview</p>
-      <div className="grid gap-7 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(230px,auto)] lg:items-center">
+      <div className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)]">
         <Image
           src={profile.avatarUrl}
           alt={`${profile.name}'s avatar`}
@@ -22,16 +21,16 @@ export default function ProfileCard({ profile }: { profile: ProfileData }) {
           height={96}
           loading="eager"
           fetchPriority="high"
-          className="h-20 w-20 rounded-2xl bg-surface-2 object-cover shadow-[var(--shadow-raised)] ring-1 ring-border-strong sm:h-24 sm:w-24"
+          className="h-20 w-20 rounded-[1.75rem] bg-surface-2 object-cover shadow-[var(--shadow-raised)] ring-1 ring-border-strong sm:h-24 sm:w-24"
         />
-        <div className="min-w-0">
+        <div className="min-w-0 [overflow-wrap:anywhere]">
           <h1
             id="profile-title"
-            className="break-words text-3xl font-semibold tracking-[-.03em]"
+            className="display break-words text-4xl sm:text-5xl"
           >
             {profile.name}
           </h1>
-          <p className="mt-1 font-mono text-sm text-primary">
+          <p className="mt-2 break-all font-mono text-sm text-primary">
             @{profile.username}
           </p>
           {profile.bio && (
@@ -41,18 +40,18 @@ export default function ProfileCard({ profile }: { profile: ProfileData }) {
           )}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
             {profile.location && (
-              <span className="inline-flex items-center gap-1.5">
-                <LocationIcon />
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+                <LocationIcon className="shrink-0" />
                 {profile.location}
               </span>
             )}
             {profile.company && (
-              <span className="inline-flex items-center gap-1.5">
-                <CompanyIcon />
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+                <CompanyIcon className="shrink-0" />
                 {profile.company}
               </span>
             )}
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
               <CalendarIcon />
               Joined {profile.joinDate}
             </span>
@@ -78,18 +77,16 @@ export default function ProfileCard({ profile }: { profile: ProfileData }) {
             )}
           </div>
         </div>
-        <dl className="grid grid-cols-3 gap-4 border-t border-border pt-5 sm:gap-6 md:col-span-2 lg:col-span-1 lg:text-right lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <dl className="grid grid-cols-3 gap-4 border-t border-border pt-5 sm:col-span-2">
           {[
             ["Followers", profile.followers],
             ["Following", profile.following],
             ["Public repos", profile.publicRepos],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="text-[11px] uppercase tracking-wider text-muted">
-                {label}
-              </dt>
+              <dt className="text-xs text-muted">{label}</dt>
               <dd
-                className="mt-1 font-mono text-base font-medium"
+                className="display mt-1 text-2xl"
                 title={Number(value).toLocaleString("en-US")}
               >
                 {formatCompactNumber(Number(value))}

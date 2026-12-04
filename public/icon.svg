@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <style>
-    .lens { stroke: #101828; }
-    .bars { stroke: #0a7541; }
+    .lens { stroke: #111322; }
+    .bars { stroke: #2b49e0; }
     @media (prefers-color-scheme: dark) {
-      .lens { stroke: #edf1f5; }
-      .bars { stroke: #3ddc84; }
+      .lens { stroke: #f2f3f8; }
+      .bars { stroke: #93a5ff; }
     }
   </style>
   <circle class="lens" cx="14" cy="14" r="9.5" stroke-width="2.5"/>
