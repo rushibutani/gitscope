@@ -14,7 +14,7 @@ import { normalizeUsername, parseUsername } from "../lib/utils/username";
 import { resultAnnouncement } from "../lib/utils/announcement";
 import type { ProfileView } from "../types/view";
 
-const SITE_TITLE = "GitScope — GitHub Developer Insights";
+const SITE_TITLE = "GitScope — GitHub profiles, beautifully clear";
 
 /** Next.js keeps useSearchParams and Back/Forward in step with the History API. */
 function navigate(url: string) {

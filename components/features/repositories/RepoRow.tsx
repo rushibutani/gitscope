@@ -46,7 +46,7 @@ export default function RepoRow({ repo }: { repo: RepositoryDisplay }) {
             style={{ backgroundColor: repo.languageColor }}
             aria-hidden="true"
           />
-          {repo.language}
+          {repo.language === "Unknown" ? "Not specified" : repo.language}
         </span>
       </td>
       <td

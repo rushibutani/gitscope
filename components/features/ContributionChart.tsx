@@ -213,8 +213,8 @@ export default function ContributionChart({
         <div className="min-w-0">
           {!isRealCalendar && (
             <p className="mb-4 text-xs leading-5 text-warning">
-              GitHub&apos;s contribution calendar is temporarily unavailable, so
-              this chart shows repository pushes instead.
+              GitHub&apos;s contribution calendar isn&apos;t available right
+              now, so this chart shows repository pushes instead.
             </p>
           )}
 
@@ -339,8 +339,8 @@ export default function ContributionChart({
               </>
             ) : (
               <span className="text-xs text-muted">
-                Tap or hover a day, or use the controls below, to see its count.
-                By keyboard, Tab into the calendar and use the arrow keys.
+                Select a day to see its count. On a keyboard, Tab to the
+                calendar and use the arrow keys.
               </span>
             )}
           </p>

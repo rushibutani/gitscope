@@ -68,7 +68,7 @@ describe("result announcements", () => {
   it("announces loading and loaded results, leaving errors to the alert", () => {
     assert.equal(
       resultAnnouncement({ status: "loading", user: "octo" }),
-      "Analyzing @octo…"
+      "Loading @octo…"
     );
     const analytics = {
       profile: { name: "The Octocat", username: "octo" },

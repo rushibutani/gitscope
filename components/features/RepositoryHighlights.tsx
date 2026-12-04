@@ -23,7 +23,7 @@ export default function RepositoryHighlights({
         Worth opening
       </h2>
       <p className="mt-1.5 text-sm text-muted">
-        Leaders by stars, forks, and latest push among the analyzed
+        Standouts by stars, forks and latest push among their original
         repositories.
       </p>
       <div className={`mt-5 grid gap-4 ${COLUMNS[highlights.length]}`}>

@@ -12,12 +12,12 @@ export default function MetricStrip({
   // Past 100 public repositories only the latest are read.
   const sampled = coverage.publicRepos > coverage.fetchedRepos;
   const metrics: [string, number, string][] = [
-    ["Stars on analyzed repos", activity.totalStars, "tile-yellow"],
-    ["Forks of analyzed repos", totalForks, "tile-mint"],
+    ["Stars on original repos", activity.totalStars, "tile-yellow"],
+    ["Forks of original repos", totalForks, "tile-mint"],
     [
       sampled
-        ? `Of the latest ${coverage.fetchedRepos} repos, pushed in the last 3 months`
-        : "Repos pushed, last 3 months",
+        ? `Of the latest ${coverage.fetchedRepos} repos, pushed to in the last 3 months`
+        : "Repos pushed to in the last 3 months",
       activity.activeReposCount,
       "tile-dark",
     ],

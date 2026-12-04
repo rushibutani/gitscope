@@ -52,7 +52,7 @@ export function GET() {
         <span style={{ color: "#93a5ff" }}>beautifully clear.</span>
       </div>
       <div style={{ marginTop: 40, fontSize: 30, color: "#a9adc0" }}>
-        Repositories, languages and activity from public GitHub data
+        Languages, activity and the repositories worth opening
       </div>
     </div>,
     { width: 1200, height: 630 }

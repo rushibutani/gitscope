@@ -26,8 +26,8 @@ export default function Error({
           Something went wrong
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          An unexpected error occurred. This might be temporary - try refreshing
-          the page or searching for a different user.
+          An unexpected problem stopped this page. Try again, or start over from
+          the home page.
         </p>
 
         {process.env.NODE_ENV === "development" && (

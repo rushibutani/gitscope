@@ -55,7 +55,7 @@ export default function ProfileSearchForm({
           autoCapitalize="none"
           autoComplete="on"
           spellCheck={false}
-          placeholder="e.g. torvalds"
+          placeholder={compact ? "Search a username" : "username"}
           className={`search-input ${compact ? "pl-9" : "h-12 pl-[118px] shadow-[var(--shadow)]"}`}
         />
       </div>
@@ -66,10 +66,10 @@ export default function ProfileSearchForm({
       >
         {loading ? (
           <>
-            <SpinnerIcon /> Analyzing…
+            <SpinnerIcon /> Loading…
           </>
         ) : (
-          "Analyze profile"
+          "Explore profile"
         )}
       </button>
       {validation && (

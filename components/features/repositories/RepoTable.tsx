@@ -72,7 +72,7 @@ export default function RepoTable({
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 id="repository-heading" className="section-title">
-            All repositories
+            Browse repositories
           </h2>
           <p className="mt-1.5 text-sm text-muted">{scopeNote(coverage)}</p>
         </div>
@@ -131,7 +131,7 @@ export default function RepoTable({
       )}
 
       <p role="status" className="mt-5 text-xs text-muted">
-        Showing {visible.length} of {filtered.length} matching repositories
+        Showing {visible.length} of {filtered.length} repositories
       </p>
 
       <div className="panel mt-3 overflow-hidden">
@@ -189,7 +189,7 @@ export default function RepoTable({
         </table>
         {!filtered.length && (
           <p className="py-10 text-center text-sm text-muted">
-            No repositories match your search.
+            No matches. Try another word or language.
           </p>
         )}
       </div>
@@ -201,7 +201,7 @@ export default function RepoTable({
             className="secondary-button"
             onClick={() => setLimit((current) => current + PAGE_SIZE)}
           >
-            Load more
+            Show more repositories
           </button>
         </div>
       )}

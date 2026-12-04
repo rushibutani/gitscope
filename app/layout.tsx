@@ -31,9 +31,9 @@ export const metadata: Metadata = {
   icons: {
     icon: "/icon.svg",
   },
-  title: "GitScope — GitHub Developer Insights",
+  title: "GitScope — GitHub profiles, beautifully clear",
   description:
-    "Explore public GitHub profiles through repository, language, contribution, and development activity insights.",
+    "See any public GitHub profile clearly: languages, a year of activity, and the repositories worth opening.",
   keywords: [
     "GitHub",
     "Analytics",
@@ -48,9 +48,9 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "GitScope",
-    title: "GitScope — GitHub Developer Insights",
+    title: "GitScope — GitHub profiles, beautifully clear",
     description:
-      "Explore public GitHub profiles through repository, language, contribution, and development activity insights.",
+      "See any public GitHub profile clearly: languages, a year of activity, and the repositories worth opening.",
     images: [
       {
         url: "/social-image.png",

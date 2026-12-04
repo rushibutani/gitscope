@@ -12,7 +12,7 @@ export default function GitScopeBrand() {
           <span className="text-primary">Scope</span>
         </span>
         <span className="hidden whitespace-nowrap text-[10px] uppercase tracking-[.16em] text-muted min-[360px]:block">
-          Developer insights
+          Profiles made clear
         </span>
       </span>
     </span>

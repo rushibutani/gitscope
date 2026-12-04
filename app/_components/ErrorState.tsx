@@ -4,20 +4,20 @@ function describe(error: ApiError, username: string) {
   switch (error.type) {
     case "not_found":
       return [
-        "User not found",
-        `We couldn't find a public GitHub profile for @${username}.`,
+        "We couldn’t find that profile",
+        `There’s no public GitHub profile for @${username}. Check the spelling and try again.`,
       ];
     case "rate_limit":
-      return ["Request limit reached", error.message];
+      return ["Time for a short break", error.message];
     case "network_error":
       return [
-        "Connection interrupted",
-        "The analysis didn't complete. Check your connection and try again.",
+        "The connection dropped",
+        "We couldn’t load this profile. Check your connection and try again.",
       ];
     default:
       return [
-        "Something went wrong",
-        "The profile couldn't be analyzed right now. Please try again.",
+        "That didn’t work",
+        "We couldn’t load this profile just now. Please try again.",
       ];
   }
 }
@@ -46,7 +46,7 @@ export default function ErrorState({
       >
         {error.type === "not_found" ? "?" : "!"}
       </span>
-      <p className="eyebrow">Analysis unavailable</p>
+      <p className="eyebrow">Profile unavailable</p>
       <h1 className="display mt-4 text-3xl sm:text-4xl">{title}</h1>
       <p className="mt-3 break-words text-sm leading-6 text-muted">{detail}</p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
@@ -55,11 +55,11 @@ export default function ErrorState({
           className="secondary-button"
           onClick={focusSearch}
         >
-          Try another username
+          Search another username
         </button>
         {error.type !== "not_found" && (
           <button type="button" className="primary-button" onClick={retry}>
-            Retry
+            Try again
           </button>
         )}
       </div>

@@ -86,7 +86,7 @@ async function rateLimitError(response: Response) {
   else if (exhausted && reset) seconds = Number(reset) - Date.now() / 1000;
 
   return new GitHubApiError(
-    `Too many searches right now.${waitMessage(seconds)}`,
+    `GitHub’s request limit has been reached.${waitMessage(seconds)}`,
     status,
     "rate_limit"
   );

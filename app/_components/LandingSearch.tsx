@@ -8,19 +8,19 @@ const EXAMPLES = ["torvalds", "sindresorhus", "gaearon"];
 const PREVIEWS = [
   {
     title: "Activity",
-    copy: "Public repository update patterns across the last year.",
+    copy: "A year of work, shown day by day.",
     Icon: ActivityIcon,
     tone: "tile-yellow",
   },
   {
-    title: "Stack",
-    copy: "Languages represented across original public repositories.",
+    title: "Languages",
+    copy: "What their recent original projects are written in.",
     Icon: LayersIcon,
     tone: "tile-mint",
   },
   {
-    title: "Repositories",
-    copy: "Projects ranked by stars, forks, and recency.",
+    title: "Worth opening",
+    copy: "Standouts by stars, forks and latest push.",
     Icon: RepositoryIcon,
     tone: "tile-lilac",
   },
@@ -47,21 +47,21 @@ export default function LandingSearch({
           aria-hidden="true"
           className="h-1.5 w-1.5 rounded-full bg-primary"
         />
-        GitHub developer insights
+        Free to use. No sign-in needed.
       </p>
       <h1 className="hero-title animate-slide-up">
         GitHub profiles,{" "}
         <span className="block text-primary">beautifully clear.</span>
       </h1>
       <p className="mt-6 max-w-2xl animate-slide-up text-balance text-base leading-7 text-muted sm:text-lg sm:leading-8">
-        Explore repositories, languages, activity patterns, and public
-        development signals from GitHub data.
+        See what someone builds, the languages they use, and which repositories
+        are worth opening.
       </p>
       <div className="hero-search mt-9" inert={inactive}>
         <ProfileSearchForm {...search} inputRef={inputRef} />
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm text-muted">
-        <span className="mr-1">Try an example</span>
+        <span className="mr-1">Or try</span>
         {EXAMPLES.map((name) => (
           <button
             key={name}
