@@ -14,7 +14,7 @@ import { formatDate } from "./utils/formatting.ts";
 /**
  * Transform GitHub user data to profile display format
  */
-export function transformProfile(user: GitHubUser): ProfileData {
+function transformProfile(user: GitHubUser): ProfileData {
   return {
     username: user.login,
     name: user.name || user.login,

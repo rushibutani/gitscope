@@ -5,7 +5,6 @@ import type {
   ContributionWeek,
   ApiError,
 } from "../types/github";
-import { env } from "../env.ts";
 import { REQUEST_LIMITS } from "./constants/thresholds.ts";
 import { retryWithBackoff } from "./utils/retry.ts";
 import { logger } from "./utils/logger.ts";
@@ -15,7 +14,7 @@ const GITHUB_API_BASE = "https://api.github.com";
 let configuredTokenIsUsable = true;
 
 // Language color mapping (subset of popular languages)
-export const LANGUAGE_COLORS: Record<string, string> = {
+const LANGUAGE_COLORS: Record<string, string> = {
   JavaScript: "#f1e05a",
   TypeScript: "#3178c6",
   Python: "#3572A5",
@@ -110,7 +109,9 @@ async function fetchWithErrorHandling<T>(
         };
 
         // Use GitHub token if available (increases rate limit from 60 to 5000/hour)
-        const token = configuredTokenIsUsable ? env.GITHUB_TOKEN : undefined;
+        const token = configuredTokenIsUsable
+          ? process.env.GITHUB_TOKEN?.trim()
+          : undefined;
         let response = await fetch(url, {
           ...init,
           headers: token
